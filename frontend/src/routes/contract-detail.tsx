@@ -72,7 +72,7 @@ export function ContractDetailPage({ contractId }: { contractId: string }) {
             <Icon className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-2xl font-semibold">{contract.name}</h1>
+            <h1 className="truncate text-[34px] leading-[41px] font-bold">{contract.name}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-text-muted">
               <Badge>{CONTRACT_STATUS_LABEL[contract.status]}</Badge>
               {kindLabel(contract.kind)} · {CONTRACT_INTERVAL_LABEL[contract.interval]}

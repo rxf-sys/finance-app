@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-[80] flex flex-col items-center gap-2 px-4 md:bottom-6"
+        className="pointer-events-none fixed inset-x-0 bottom-28 z-[80] flex flex-col items-center gap-2 px-4 md:bottom-6"
         aria-live="polite"
       >
         {toasts.map((toast) => (
@@ -33,8 +33,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role={toast.tone === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto max-w-md rounded-lg border bg-surface px-4 py-2 text-sm shadow-lg",
-              toast.tone === "error" ? "border-negative/50 text-negative" : "border-border text-text",
+              "glass pointer-events-auto max-w-md rounded-full px-5 py-2.5 text-sm font-medium",
+              toast.tone === "error" ? "text-negative" : "text-text",
             )}
           >
             {toast.message}

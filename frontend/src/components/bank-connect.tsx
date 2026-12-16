@@ -58,7 +58,7 @@ export function ConnectBankDialog({
           Du wirst zur Anmeldung bei deiner Bank weitergeleitet. Die App liest nur Umsätze und Salden und kann
           nichts überweisen.
         </DialogDescription>
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-surface-muted px-3">
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-muted px-3">
           <Search className="size-4 shrink-0 text-text-muted" aria-hidden />
           <input
             value={search}

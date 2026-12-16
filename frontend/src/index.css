@@ -3,85 +3,122 @@
 /* Dark mode follows the system unless the user picked a theme (data-theme on <html>). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens of Orynthia Finance: fir-green primary, copper only for small hints,
-   neutral off-white; no violet. Contrast pairs are documented in docs/design.md. */
+/* Design tokens: petrol palette (#081a23 #0e4d55 #147b78 #5fa69b #b8cec6 #f0f0ea) in an Apple-like
+   layering: solid content surfaces, translucent glass only for navigation. Muted status and chart
+   hues complement the palette; no violet. Contrast pairs are documented in docs/design.md. */
 :root {
-  --background: #f6f6f2;
+  --background: #f0f0ea;
   --surface: #ffffff;
-  --surface-muted: #ecede7;
-  --border: #d8dad2;
-  --text: #1a1d1b;
-  --text-muted: #565c58;
-  --primary: #1e6b58;
-  --primary-hover: #175645;
+  --surface-muted: #e6ece8;
+  --border: #d6dfdb;
+  --text: #081a23;
+  --text-muted: #4a5c63;
+  --primary: #147b78;
+  --primary-hover: #0e4d55;
   --on-primary: #ffffff;
-  --accent: #a9501c;
-  --positive: #1b7449;
-  --negative: #c0392f;
-  --warning: #8f5e00;
-  --info: #2a64a3;
-  --chart-1: #1e6b58;
-  --chart-2: #a9501c;
-  --chart-3: #2a64a3;
-  --chart-4: #9a7a12;
-  --chart-5: #b0476e;
-  --chart-6: #23818c;
+  --link: #0e4d55;
+  --accent: #0e4d55;
+  --positive: #2a7a4b;
+  --negative: #b5372f;
+  --warning: #8a5a00;
+  --info: #2f5f8a;
+  --chart-1: #147b78;
+  --chart-2: #b86e2e;
+  --chart-3: #3e6e9e;
+  --chart-4: #957619;
+  --chart-5: #b0506a;
+  --chart-6: #0e4d55;
   --chart-7: #7d5a3c;
-  --chart-8: #6b6f6c;
+  --chart-8: #68757a;
+  --glass: rgb(232 236 231 / 0.72);
+  --glass-control: rgb(246 246 242 / 0.68);
+  --glass-border: rgb(8 26 35 / 0.08);
+  --glass-edge:
+    0 0 0 0.5px rgb(0 0 0 / 0.12), -1px 0 0 -0.25px rgb(0 0 0 / 0.22), 1px 0 0 -0.25px rgb(0 0 0 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.7),
+    inset 0 6px 6px -6px rgb(255 255 255 / 0.3), inset 0 -12px 10px -6px rgb(255 255 255 / 0.4);
+  --glass-shadow: 0 8px 15px rgb(8 26 35 / 0.04);
+  --selection: rgb(8 26 35 / 0.075);
+  --elev-card: 0 0 0 0.5px rgb(8 26 35 / 0.08), 0 1px 2px rgb(8 26 35 / 0.06);
+  --elev-float: 0 0 0 0.5px rgb(8 26 35 / 0.08), 0 18px 48px rgb(8 26 35 / 0.18);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #111413;
-    --surface: #191d1b;
-    --surface-muted: #222725;
-    --border: #313834;
-    --text: #eaeeeb;
-    --text-muted: #a2aaa5;
-    --primary: #5fc4a8;
-    --primary-hover: #80d3bb;
-    --on-primary: #0e1311;
-    --accent: #f29a62;
-    --positive: #4cc38a;
-    --negative: #f2726a;
-    --warning: #e7b44a;
-    --info: #6aa6e8;
-    --chart-1: #5fc4a8;
-    --chart-2: #f29a62;
-    --chart-3: #6aa6e8;
-    --chart-4: #e2c25a;
-    --chart-5: #e98aa8;
-    --chart-6: #5cc6cf;
+    --background: #081a23;
+    --surface: #10262f;
+    --surface-muted: #18333e;
+    --border: #22404b;
+    --text: #f0f0ea;
+    --text-muted: #a9bdb6;
+    --primary: #5fa69b;
+    --primary-hover: #7dbab0;
+    --on-primary: #081a23;
+    --link: #5fa69b;
+    --accent: #b8cec6;
+    --positive: #5cc08a;
+    --negative: #f2786d;
+    --warning: #e2b451;
+    --info: #7fadde;
+    --chart-1: #5fa69b;
+    --chart-2: #e0a06a;
+    --chart-3: #7fadde;
+    --chart-4: #d9be5c;
+    --chart-5: #e48ea6;
+    --chart-6: #b8cec6;
     --chart-7: #c79a74;
-    --chart-8: #a3aba6;
+    --chart-8: #9aa8ad;
+    --glass: rgb(16 38 47 / 0.72);
+    --glass-control: rgb(30 62 72 / 0.62);
+    --glass-border: rgb(240 240 234 / 0.08);
+    --glass-edge:
+      0 0 0 0.5px rgb(0 0 0 / 0.8), -1px 0 0 -0.25px rgb(0 0 0 / 0.3), 1px 0 0 -0.25px rgb(0 0 0 / 0.3),
+      inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.2),
+      inset 0 6px 6px -6px rgb(255 255 255 / 0.05), inset 0 -12px 10px -6px rgb(255 255 255 / 0.06);
+    --glass-shadow: 0 8px 15px rgb(0 0 0 / 0.1);
+    --selection: rgb(240 240 234 / 0.085);
+    --elev-card: 0 0 0 0.5px rgb(240 240 234 / 0.07);
+    --elev-float: 0 0 0 0.5px rgb(240 240 234 / 0.1), 0 18px 48px rgb(0 0 0 / 0.45);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #111413;
-  --surface: #191d1b;
-  --surface-muted: #222725;
-  --border: #313834;
-  --text: #eaeeeb;
-  --text-muted: #a2aaa5;
-  --primary: #5fc4a8;
-  --primary-hover: #80d3bb;
-  --on-primary: #0e1311;
-  --accent: #f29a62;
-  --positive: #4cc38a;
-  --negative: #f2726a;
-  --warning: #e7b44a;
-  --info: #6aa6e8;
-  --chart-1: #5fc4a8;
-  --chart-2: #f29a62;
-  --chart-3: #6aa6e8;
-  --chart-4: #e2c25a;
-  --chart-5: #e98aa8;
-  --chart-6: #5cc6cf;
+  --background: #081a23;
+  --surface: #10262f;
+  --surface-muted: #18333e;
+  --border: #22404b;
+  --text: #f0f0ea;
+  --text-muted: #a9bdb6;
+  --primary: #5fa69b;
+  --primary-hover: #7dbab0;
+  --on-primary: #081a23;
+  --link: #5fa69b;
+  --accent: #b8cec6;
+  --positive: #5cc08a;
+  --negative: #f2786d;
+  --warning: #e2b451;
+  --info: #7fadde;
+  --chart-1: #5fa69b;
+  --chart-2: #e0a06a;
+  --chart-3: #7fadde;
+  --chart-4: #d9be5c;
+  --chart-5: #e48ea6;
+  --chart-6: #b8cec6;
   --chart-7: #c79a74;
-  --chart-8: #a3aba6;
+  --chart-8: #9aa8ad;
+  --glass: rgb(16 38 47 / 0.72);
+  --glass-control: rgb(30 62 72 / 0.62);
+  --glass-border: rgb(240 240 234 / 0.08);
+  --glass-edge:
+    0 0 0 0.5px rgb(0 0 0 / 0.8), -1px 0 0 -0.25px rgb(0 0 0 / 0.3), 1px 0 0 -0.25px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.2),
+    inset 0 6px 6px -6px rgb(255 255 255 / 0.05), inset 0 -12px 10px -6px rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 8px 15px rgb(0 0 0 / 0.1);
+  --selection: rgb(240 240 234 / 0.085);
+  --elev-card: 0 0 0 0.5px rgb(240 240 234 / 0.07);
+  --elev-float: 0 0 0 0.5px rgb(240 240 234 / 0.1), 0 18px 48px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -95,6 +132,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
+  --color-link: var(--link);
   --color-accent: var(--accent);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
@@ -108,7 +146,16 @@
   --color-chart-6: var(--chart-6);
   --color-chart-7: var(--chart-7);
   --color-chart-8: var(--chart-8);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-glass: var(--glass);
+  --color-glass-control: var(--glass-control);
+  --color-selection: var(--selection);
+  --color-glass-border: var(--glass-border);
+  --shadow-card: var(--elev-card);
+  --shadow-float: var(--elev-float);
+  --shadow-glass: var(--glass-edge), var(--glass-shadow);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue",
+    sans-serif;
 }
 
 @layer base {
@@ -119,9 +166,90 @@
   body {
     @apply bg-background text-text antialiased;
     min-height: 100dvh;
+    letter-spacing: -0.006em;
+  }
+
+  /* SF Pro opens up again at large-title sizes; smaller headings tighten. */
+  h1 {
+    letter-spacing: 0.012em;
+  }
+
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+/* Liquid Glass for navigation chrome (sidebar, tab bar, toolbar, menus): blur and saturation plus the
+   glass edge (keyline outside, specular rim inside). Content stays on solid surfaces. Falls back to an
+   opaque surface when the browser lacks backdrop-filter or the user asks for less transparency. */
+@utility glass {
+  background-color: var(--glass);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--surface);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Thinner glass for small floating controls (tab bar, toolbar capsules, round buttons). */
+@utility glass-control {
+  background-color: var(--glass-control);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--surface);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Segmented control (macOS large size): capsule track, selected segment in the accent. Works for
+   toggle buttons (aria-pressed) and Radix tabs (data-state). */
+@utility segmented {
+  display: inline-flex;
+  height: 2.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 2px;
+}
+
+@utility segment {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding-inline: 0.875rem;
+  font-size: 13px;
+  font-weight: 510;
+  color: var(--text);
+  transition: background-color 150ms;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  &[aria-pressed="true"],
+  &[data-state="active"] {
+    background-color: var(--primary);
+    color: var(--on-primary);
   }
 }

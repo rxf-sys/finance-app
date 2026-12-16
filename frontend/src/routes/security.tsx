@@ -164,7 +164,7 @@ function TotpSection({ enabled }: { enabled: boolean }) {
           <ol className="list-decimal space-y-2 pl-5 text-sm">
             <li>
               Auf dem Handy:{" "}
-              <a href={setup.otpauth_uri} className="font-medium text-primary underline">
+              <a href={setup.otpauth_uri} className="font-medium text-link underline">
                 in Authenticator-App öffnen
               </a>
               . Sonst den Schlüssel von Hand eingeben:
@@ -302,7 +302,7 @@ export function SecurityPage() {
   const { data: me } = useSuspenseQuery(meQuery);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Sicherheit</h1>
+      <h1 className="text-[34px] leading-[41px] font-bold">Sicherheit</h1>
       <PasskeySection />
       <TotpSection enabled={Boolean(me?.has_totp)} />
       <PasswordSection />

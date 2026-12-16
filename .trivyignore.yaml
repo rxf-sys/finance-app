@@ -9,3 +9,38 @@ vulnerabilities:
       - usr/bin/caddy
     expired_at: 2027-01-31
     statement: x/net/html parser is not reachable with our Caddyfile; waiting for an upstream Caddy release.
+
+  # Findings in the Go toolchain and libraries compiled into caddy:2.11.9-alpine, reported on
+  # 16.12.2026 (stdlib v1.27.3, golang.org/x/net v0.60.0, klauspost/compress v1.20.1). Fixes need a
+  # Caddy release built with newer versions. Caddy serves static files and proxies /api to our own
+  # backend behind Cloudflare Access. Accepted by Robin until 31.01.2027; drop once Renovate bumps Caddy.
+  - id: CVE-2026-97044
+    paths:
+      - usr/bin/caddy
+    expired_at: 2027-01-31
+    statement: stdlib and x/net hostname conversion in the Caddy binary; waiting for an upstream Caddy release.
+  - id: CVE-2026-97047
+    paths:
+      - usr/bin/caddy
+    expired_at: 2027-01-31
+    statement: stdlib and x/net finding in the Caddy binary; the only backend is our own API.
+  - id: CVE-2026-97048
+    paths:
+      - usr/bin/caddy
+    expired_at: 2027-01-31
+    statement: stdlib header parsing finding in the Caddy binary; waiting for an upstream Caddy release.
+  - id: CVE-2026-97049
+    paths:
+      - usr/bin/caddy
+    expired_at: 2027-01-31
+    statement: stdlib header parsing finding in the Caddy binary; waiting for an upstream Caddy release.
+  - id: CVE-2026-97053
+    paths:
+      - usr/bin/caddy
+    expired_at: 2027-01-31
+    statement: stdlib HTTPS proxy finding in the Caddy binary; waiting for an upstream Caddy release.
+  - id: CVE-2026-116591
+    paths:
+      - usr/bin/caddy
+    expired_at: 2027-01-31
+    statement: klauspost/compress zstd decoder DoS in the Caddy binary; our Caddyfile only uses zstd to encode responses.

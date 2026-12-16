@@ -22,8 +22,8 @@ export function Select({ value, onValueChange, options, id, className, disabled,
         id={id}
         aria-label={props["aria-label"]}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted px-3 text-left text-sm text-text",
-          "focus:border-primary focus:outline-none disabled:opacity-50",
+          "flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-transparent bg-surface-muted px-3 text-left text-sm text-text transition-shadow",
+          "focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:opacity-50",
           className,
         )}
       >
@@ -39,18 +39,18 @@ export function Select({ value, onValueChange, options, id, className, disabled,
           position="popper"
           sideOffset={4}
           collisionPadding={8}
-          className="z-[70] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
+          className="z-[70] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden glass rounded-2xl"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
-                className="relative flex cursor-pointer items-center rounded-lg py-2 pr-8 pl-3 text-sm outline-none data-[highlighted]:bg-surface-muted"
+                className="relative flex cursor-pointer items-center rounded-xl py-2 pr-8 pl-3 text-sm outline-none data-[highlighted]:bg-primary data-[highlighted]:text-on-primary"
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="absolute right-2">
-                  <Check className="size-4" aria-hidden />
+                  <Check className="size-4 text-current" aria-hidden />
                 </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>
             ))}

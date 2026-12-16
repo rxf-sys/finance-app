@@ -73,7 +73,7 @@ export function CategorizeOffer({ categorizer }: { categorizer: Categorizer }) {
       role="status"
       className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-primary/40 bg-primary/5 px-4 py-3 text-sm"
     >
-      <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
+      <Sparkles className="size-4 shrink-0 text-link" aria-hidden />
       <span className="min-w-0 flex-1">
         Zugeordnet{name ? `: ${name}` : ""}. Gleiche Gegenpartei auch zuordnen?
       </span>

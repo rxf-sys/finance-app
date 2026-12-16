@@ -9,8 +9,8 @@ import { defineConfig } from "vitest/config";
 const APP_NAME = "Orynthia Finance";
 const SHORT_NAME = "Finance";
 // Light `--primary` and `--background` tokens from src/index.css.
-const THEME_COLOR = "#1e6b58";
-const BACKGROUND_COLOR = "#f6f6f2";
+const THEME_COLOR = "#147b78";
+const BACKGROUND_COLOR = "#f0f0ea";
 
 export default defineConfig({
   plugins: [

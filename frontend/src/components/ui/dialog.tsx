@@ -14,19 +14,19 @@ export function DialogContent({
 }: ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-y-auto border border-border bg-surface p-5 shadow-xl",
-          "inset-x-0 bottom-0 rounded-t-2xl",
-          "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
+          "fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-y-auto bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-float",
+          "inset-x-0 bottom-0 rounded-t-[26px]",
+          "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[26px] sm:pb-6",
           className,
         )}
         {...props}
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute top-3 right-3 rounded-lg p-2 text-text-muted hover:bg-surface-muted"
+          className="absolute top-4 right-4 rounded-full bg-surface-muted p-1.5 text-text-muted hover:text-text"
           aria-label="Schließen"
         >
           <X className="size-4" aria-hidden />
@@ -37,7 +37,7 @@ export function DialogContent({
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn("pr-8 text-lg font-semibold", className)} {...props} />;
+  return <DialogPrimitive.Title className={cn("pr-10 text-xl font-semibold", className)} {...props} />;
 }
 
 export function DialogDescription({

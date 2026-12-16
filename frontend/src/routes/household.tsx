@@ -75,7 +75,7 @@ function InviteSection() {
         </Alert>
       )}
       {created && (
-        <div className="mt-3 space-y-2 rounded-lg border border-border bg-surface-muted p-3">
+        <div className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3">
           <p className="text-sm">Einladungslink für {created.email}:</p>
           <code className="block break-all text-xs">{created.invite_url}</code>
           <Button size="sm" variant="secondary" onClick={() => copy(created.invite_url)}>
@@ -128,7 +128,7 @@ export function HouseholdPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Haushalt {household.data?.name}</h1>
+      <h1 className="text-[34px] leading-[41px] font-bold">Haushalt {household.data?.name}</h1>
       <Card>
         <CardTitle>Mitglieder</CardTitle>
         {household.isError && (

@@ -161,7 +161,7 @@ function ConnectionCard({
                   <Link
                     to="/accounts/$accountId"
                     params={{ accountId: account.account_id }}
-                    className="hover:text-primary"
+                    className="hover:text-link"
                   >
                     {account.name}
                   </Link>
@@ -301,7 +301,7 @@ export function BankPage({ connection: connectionParam, error: errorParam }: Pro
   if (!data?.configured) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Bankverbindungen</h1>
+        <h1 className="text-[34px] leading-[41px] font-bold">Bankverbindungen</h1>
         <Card className="flex flex-col items-center gap-3 py-10 text-center">
           <Unplug className="size-8 text-text-muted" aria-hidden />
           <CardTitle>Bankabruf ist nicht eingerichtet</CardTitle>
@@ -320,7 +320,7 @@ export function BankPage({ connection: connectionParam, error: errorParam }: Pro
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Bankverbindungen</h1>
+        <h1 className="text-[34px] leading-[41px] font-bold">Bankverbindungen</h1>
         <Button onClick={() => setConnectOpen(true)}>
           <Plus aria-hidden />
           Bank verbinden

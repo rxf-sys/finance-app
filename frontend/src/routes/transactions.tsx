@@ -76,7 +76,7 @@ function FilterBar({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface p-3">
+    <div className="space-y-3 rounded-3xl bg-surface shadow-card p-3">
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-3 left-3 size-4 text-text-muted" aria-hidden />
@@ -203,7 +203,7 @@ function FilterBar({
       {count > 0 && (
         <button
           type="button"
-          className="flex items-center gap-1 text-sm text-primary hover:underline"
+          className="flex items-center gap-1 text-sm text-link hover:underline"
           onClick={() => {
             window.clearTimeout(timer.current);
             setText("");
@@ -383,8 +383,8 @@ export function TransactionsPage({ search }: { search: TransactionSearch }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Buchungen</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[34px] leading-[41px] font-bold">Buchungen</h1>
         <Button onClick={() => setCreating(true)} disabled={accounts.every((a) => a.is_archived)}>
           <Plus aria-hidden /> Buchung erfassen
         </Button>
@@ -413,7 +413,7 @@ export function TransactionsPage({ search }: { search: TransactionSearch }) {
       ) : (
         <div
           className={cn(
-            "overflow-hidden rounded-xl border border-border bg-surface",
+            "overflow-hidden rounded-3xl bg-surface shadow-card",
             list.isPlaceholderData && "opacity-60",
           )}
         >
