@@ -94,7 +94,7 @@ function ManualForm({ defaultAccountId, onDone }: { defaultAccountId?: string; o
         />
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium">Art</legend>
-          <div className="grid h-10 grid-cols-2 gap-1 rounded-lg border border-border p-1">
+          <div className="grid h-10 grid-cols-2 gap-0.5 rounded-xl bg-surface-muted p-0.5">
             {(
               [
                 ["out", "Ausgabe"],
@@ -107,10 +107,8 @@ function ManualForm({ defaultAccountId, onDone }: { defaultAccountId?: string; o
                 aria-pressed={direction === value}
                 onClick={() => setDirection(value)}
                 className={cn(
-                  "rounded-md text-sm",
-                  direction === value
-                    ? "bg-primary font-medium text-on-primary"
-                    : "text-text-muted hover:bg-surface-muted",
+                  "rounded-[10px] text-sm font-medium transition-colors",
+                  direction === value ? "bg-surface text-text shadow-card" : "text-text-muted",
                 )}
               >
                 {label}

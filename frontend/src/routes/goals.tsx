@@ -72,7 +72,7 @@ export function GoalsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Sparziele</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Sparziele</h1>
         <div className="flex flex-wrap items-center gap-4">
           <label htmlFor="goals-archived" className="flex items-center gap-2 text-sm">
             <Checkbox

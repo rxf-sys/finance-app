@@ -241,7 +241,7 @@ export function ContractForm({ contract, onSaved, onCancel }: Props) {
             value={noticeValue}
             onChange={(e) => setNoticeValue(e.target.value)}
             aria-invalid={!noticeValid || noticeTooLong}
-            className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3 text-sm text-text placeholder:text-text-muted focus:border-primary focus:outline-none"
+            className="h-10 w-full rounded-xl bg-surface-muted px-3 text-sm text-text placeholder:text-text-muted focus:border-primary focus:outline-none"
           />
           <Select
             aria-label="Einheit der Kündigungsfrist"

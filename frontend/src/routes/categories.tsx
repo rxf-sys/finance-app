@@ -141,7 +141,7 @@ function CategoryForm({ state, onClose }: { state: DialogState; onClose: () => v
                   className={cn(
                     "flex size-9 items-center justify-center rounded-lg border",
                     icon === choice
-                      ? "border-primary bg-primary/10 text-primary"
+                      ? "border-primary bg-primary/10 text-link"
                       : "border-border text-text-muted hover:bg-surface-muted",
                   )}
                 >
@@ -300,7 +300,7 @@ function CategoriesTab() {
           return (
             <section key={kind} className="space-y-2">
               <h2 className="text-sm font-semibold text-text-muted">{KIND_LABEL[kind]}</h2>
-              <div className="divide-y divide-border rounded-xl border border-border bg-surface px-3">
+              <div className="divide-y divide-border rounded-2xl bg-surface shadow-card px-3">
                 {group.map((top) => (
                   <div key={top.id} className="py-1">
                     <CategoryRow
@@ -353,7 +353,7 @@ function CategoriesTab() {
 export function CategoriesPage() {
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Kategorien & Regeln</h1>
+      <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Kategorien & Regeln</h1>
       <Tabs defaultValue="categories">
         <TabsList>
           <TabsTrigger value="categories">Kategorien</TabsTrigger>

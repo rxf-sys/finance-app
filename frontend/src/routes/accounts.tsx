@@ -78,7 +78,7 @@ export function AccountsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Konten</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Konten</h1>
         <Button onClick={() => setCreating(true)}>
           <Plus aria-hidden /> Konto anlegen
         </Button>
@@ -93,7 +93,7 @@ export function AccountsPage() {
           </CardDescription>
         </Card>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+        <ul className="divide-y divide-border rounded-2xl bg-surface shadow-card">
           {[...active, ...archived].map((account) => (
             <AccountRow key={account.id} account={account} lastSyncAt={lastSyncAt.get(account.id)} />
           ))}
@@ -171,7 +171,7 @@ export function AccountDetailPage({ accountId }: { accountId: string }) {
   if (!account) {
     return (
       <div className="space-y-4">
-        <Link to="/accounts" className="inline-flex items-center gap-1 text-sm text-primary">
+        <Link to="/accounts" className="inline-flex items-center gap-1 text-sm text-link">
           <ArrowLeft className="size-4" aria-hidden /> Alle Konten
         </Link>
         <Card>
@@ -185,7 +185,7 @@ export function AccountDetailPage({ accountId }: { accountId: string }) {
   const Icon = ACCOUNT_KIND_ICON[account.kind];
   return (
     <div className="space-y-4">
-      <Link to="/accounts" className="inline-flex items-center gap-1 text-sm text-primary">
+      <Link to="/accounts" className="inline-flex items-center gap-1 text-sm text-link">
         <ArrowLeft className="size-4" aria-hidden /> Alle Konten
       </Link>
 

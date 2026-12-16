@@ -65,7 +65,7 @@ function ContributionForm({
   });
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-lg border border-border bg-surface-muted p-3">
+    <form onSubmit={submit} className="space-y-3 rounded-xl bg-surface-muted p-3">
       <p className="text-sm font-medium">{direction === "deposit" ? "Einzahlung" : "Entnahme"} erfassen</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <MoneyInput label="Betrag" value={amount} onChange={setAmount} required />

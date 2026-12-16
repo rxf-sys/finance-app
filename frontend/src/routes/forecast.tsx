@@ -223,7 +223,7 @@ export function ForecastPage({ months }: { months: ForecastMonths }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Prognose</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Prognose</h1>
         <PeriodSwitch
           months={months}
           onChange={(next) => void navigate({ to: "/forecast", search: { months: next } })}

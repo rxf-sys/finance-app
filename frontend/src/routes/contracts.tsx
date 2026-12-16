@@ -212,7 +212,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Verträge</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Verträge</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => detect.mutate()} disabled={detect.isPending}>
             <FileSearch aria-hidden />
@@ -244,7 +244,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
             Meine Verträge
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <fieldset className="m-0 flex min-w-0 rounded-lg border border-border bg-surface p-0.5">
+            <fieldset className="m-0 flex min-w-0 rounded-xl bg-surface-muted p-0.5">
               <legend className="sr-only">Status</legend>
               {LIST_STATUSES.map((value) => (
                 <button
@@ -253,8 +253,8 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
                   aria-pressed={status === value}
                   onClick={() => setFilter({ status: value === "confirmed" ? undefined : value })}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-sm text-text-muted",
-                    status === value && "bg-surface-muted font-medium text-text",
+                    "rounded-[10px] px-3 py-1.5 text-sm font-medium text-text-muted transition-colors",
+                    status === value && "bg-surface text-text shadow-card",
                   )}
                 >
                   {value === "confirmed" ? "Aktiv" : CONTRACT_STATUS_LABEL[value]}
@@ -283,7 +283,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
             </CardDescription>
           </Card>
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface shadow-card">
             {contracts.map((contract) => (
               <ContractRow key={contract.id} contract={contract} />
             ))}

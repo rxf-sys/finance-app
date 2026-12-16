@@ -84,9 +84,16 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center px-4">
-      <Card className="w-full max-w-sm">
-        <CardTitle className="text-xl">Anmelden</CardTitle>
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4">
+      <div className="flex flex-col items-center gap-3">
+        <span
+          className="size-14 rounded-[16px] bg-gradient-to-br from-[#147b78] to-[#0e4d55] shadow-float"
+          aria-hidden
+        />
+        <p className="text-lg font-semibold tracking-tight">Orynthia Finance</p>
+      </div>
+      <Card className="w-full max-w-sm p-6">
+        <CardTitle className="text-2xl font-bold">Anmelden</CardTitle>
         <CardDescription>
           {mfaToken
             ? "Gib den 6-stelligen Code aus deiner Authenticator-App ein."

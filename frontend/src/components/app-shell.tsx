@@ -33,21 +33,41 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean };
 
-/** Everything the desktop sidebar lists. */
-const SIDEBAR_NAV: NavItem[] = [
-  { to: "/", label: "Übersicht", icon: LayoutDashboard, exact: true },
-  { to: "/transactions", label: "Buchungen", icon: Receipt },
-  { to: "/contracts", label: "Verträge", icon: FileText },
-  { to: "/budgets", label: "Budgets", icon: PiggyBank },
-  { to: "/forecast", label: "Prognose", icon: TrendingUp },
-  { to: "/goals", label: "Sparziele", icon: Target },
-  { to: "/reports", label: "Berichte", icon: LineChart },
-  { to: "/accounts", label: "Konten", icon: Landmark },
-  { to: "/bank", label: "Bankverbindungen", icon: Link2 },
-  { to: "/import", label: "Import", icon: Upload },
-  { to: "/categories", label: "Kategorien & Regeln", icon: Tags },
-  { to: "/household", label: "Haushalt", icon: Users },
-  { to: "/security", label: "Sicherheit", icon: ShieldCheck },
+/** Everything the desktop sidebar lists, grouped like a source list. */
+const SIDEBAR_SECTIONS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Überblick",
+    items: [
+      { to: "/", label: "Übersicht", icon: LayoutDashboard, exact: true },
+      { to: "/transactions", label: "Buchungen", icon: Receipt },
+      { to: "/contracts", label: "Verträge", icon: FileText },
+    ],
+  },
+  {
+    title: "Planung",
+    items: [
+      { to: "/budgets", label: "Budgets", icon: PiggyBank },
+      { to: "/forecast", label: "Prognose", icon: TrendingUp },
+      { to: "/goals", label: "Sparziele", icon: Target },
+      { to: "/reports", label: "Berichte", icon: LineChart },
+    ],
+  },
+  {
+    title: "Daten",
+    items: [
+      { to: "/accounts", label: "Konten", icon: Landmark },
+      { to: "/bank", label: "Bankverbindungen", icon: Link2 },
+      { to: "/import", label: "Import", icon: Upload },
+      { to: "/categories", label: "Kategorien & Regeln", icon: Tags },
+    ],
+  },
+  {
+    title: "Einstellungen",
+    items: [
+      { to: "/household", label: "Haushalt", icon: Users },
+      { to: "/security", label: "Sicherheit", icon: ShieldCheck },
+    ],
+  },
 ];
 
 /** The bottom bar keeps four tabs; "Mehr" collects the rest. */
@@ -118,29 +138,49 @@ export function AppShell() {
   return (
     <ToastProvider>
       <div className="flex min-h-dvh">
-        <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">
-          <p className="px-2 text-lg font-semibold">Orynthia Finance</p>
-          <nav className="mt-6 flex flex-col gap-1" aria-label="Hauptnavigation">
-            {SIDEBAR_NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-text-muted hover:bg-surface-muted",
-                  isActive(pathname, item) && "bg-surface-muted font-medium !text-primary",
-                )}
-              >
-                <item.icon className="size-4" aria-hidden />
-                {item.label}
-              </Link>
+        <aside className="glass sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-glass-border px-3 py-5 md:flex">
+          <div className="flex items-center gap-2.5 px-2">
+            <span
+              className="size-8 shrink-0 rounded-[10px] bg-gradient-to-br from-[#147b78] to-[#0e4d55] shadow-card"
+              aria-hidden
+            />
+            <p className="text-[15px] font-semibold tracking-tight">Orynthia Finance</p>
+          </div>
+          <nav className="mt-6 flex flex-col gap-5" aria-label="Hauptnavigation">
+            {SIDEBAR_SECTIONS.map((section) => (
+              <div key={section.title}>
+                <p className="px-2.5 pb-1 text-xs font-semibold text-text-muted">{section.title}</p>
+                <div className="flex flex-col gap-0.5">
+                  {section.items.map((item) => {
+                    const active = isActive(pathname, item);
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 text-sm text-text transition-colors hover:bg-surface-muted/70",
+                          active && "bg-primary/15 font-medium hover:bg-primary/15",
+                        )}
+                      >
+                        <item.icon
+                          className={cn("size-[18px] text-text-muted", active && "text-link")}
+                          aria-hidden
+                        />
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             ))}
           </nav>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4">
-            <p className="text-sm text-text-muted">
-              {me?.household_name} · <span className="text-text">{me?.display_name}</span>
+          <header className="glass sticky top-0 z-30 flex h-14 items-center justify-between border-b border-glass-border px-4 sm:px-6">
+            <p className="truncate text-sm text-text-muted">
+              {me?.household_name} · <span className="font-medium text-text">{me?.display_name}</span>
             </p>
             <div className="flex items-center gap-1">
               <NotificationBell />
@@ -159,27 +199,31 @@ export function AppShell() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 md:pb-6">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-32 sm:px-6 md:pt-8 md:pb-10">
             <Outlet />
           </main>
 
           <nav
-            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-surface md:hidden"
+            className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 gap-1 rounded-full border border-glass-border p-1.5 shadow-float md:hidden"
             aria-label="Tabs"
           >
-            {TAB_NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "flex flex-col items-center gap-1 py-2 text-xs text-text-muted",
-                  isActive(pathname, item) && "!text-primary font-medium",
-                )}
-              >
-                <item.icon className="size-5" aria-hidden />
-                {item.label}
-              </Link>
-            ))}
+            {TAB_NAV.map((item) => {
+              const active = isActive(pathname, item);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium text-text-muted transition-colors",
+                    active && "bg-primary/15 text-text",
+                  )}
+                >
+                  <item.icon className={cn("size-[22px]", active && "text-link")} aria-hidden />
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
         </div>
       </div>

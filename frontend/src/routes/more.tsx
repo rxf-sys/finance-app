@@ -39,17 +39,21 @@ const ITEMS = [
 export function MorePage() {
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Mehr</h1>
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+      <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Mehr</h1>
+      <ul className="overflow-hidden rounded-2xl bg-surface shadow-card">
         {ITEMS.map(({ to, label, description, icon: Icon }) => (
-          <li key={to}>
-            <Link to={to} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-muted">
-              <Icon className="size-5 text-text-muted" aria-hidden />
-              <span className="flex-1">
-                <span className="block text-sm font-medium">{label}</span>
-                <span className="block text-xs text-text-muted">{description}</span>
+          <li key={to} className="group">
+            <Link to={to} className="flex items-center gap-3 pl-4 hover:bg-surface-muted">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-primary text-on-primary">
+                <Icon className="size-[18px]" aria-hidden />
               </span>
-              <ChevronRight className="size-4 text-text-muted" aria-hidden />
+              <span className="flex flex-1 items-center gap-3 border-b border-border py-3 pr-4 group-last:border-b-0">
+                <span className="flex-1">
+                  <span className="block text-sm font-medium">{label}</span>
+                  <span className="block text-xs text-text-muted">{description}</span>
+                </span>
+                <ChevronRight className="size-4 text-text-muted" aria-hidden />
+              </span>
             </Link>
           </li>
         ))}

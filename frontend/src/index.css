@@ -3,85 +3,101 @@
 /* Dark mode follows the system unless the user picked a theme (data-theme on <html>). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens of Orynthia Finance: fir-green primary, copper only for small hints,
-   neutral off-white; no violet. Contrast pairs are documented in docs/design.md. */
+/* Design tokens: petrol palette (#081a23 #0e4d55 #147b78 #5fa69b #b8cec6 #f0f0ea) in an Apple-like
+   layering: solid content surfaces, translucent glass only for navigation. Muted status and chart
+   hues complement the palette; no violet. Contrast pairs are documented in docs/design.md. */
 :root {
-  --background: #f6f6f2;
+  --background: #f0f0ea;
   --surface: #ffffff;
-  --surface-muted: #ecede7;
-  --border: #d8dad2;
-  --text: #1a1d1b;
-  --text-muted: #565c58;
-  --primary: #1e6b58;
-  --primary-hover: #175645;
+  --surface-muted: #e6ece8;
+  --border: #d6dfdb;
+  --text: #081a23;
+  --text-muted: #4a5c63;
+  --primary: #147b78;
+  --primary-hover: #0e4d55;
   --on-primary: #ffffff;
-  --accent: #a9501c;
-  --positive: #1b7449;
-  --negative: #c0392f;
-  --warning: #8f5e00;
-  --info: #2a64a3;
-  --chart-1: #1e6b58;
-  --chart-2: #a9501c;
-  --chart-3: #2a64a3;
-  --chart-4: #9a7a12;
-  --chart-5: #b0476e;
-  --chart-6: #23818c;
+  --link: #0e4d55;
+  --accent: #0e4d55;
+  --positive: #2a7a4b;
+  --negative: #b5372f;
+  --warning: #8a5a00;
+  --info: #2f5f8a;
+  --chart-1: #147b78;
+  --chart-2: #b86e2e;
+  --chart-3: #3e6e9e;
+  --chart-4: #957619;
+  --chart-5: #b0506a;
+  --chart-6: #0e4d55;
   --chart-7: #7d5a3c;
-  --chart-8: #6b6f6c;
+  --chart-8: #68757a;
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-border: rgb(8 26 35 / 0.08);
+  --elev-card: 0 1px 2px rgb(8 26 35 / 0.04), 0 6px 20px rgb(8 26 35 / 0.05);
+  --elev-float: 0 2px 6px rgb(8 26 35 / 0.06), 0 16px 40px rgb(8 26 35 / 0.12);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #111413;
-    --surface: #191d1b;
-    --surface-muted: #222725;
-    --border: #313834;
-    --text: #eaeeeb;
-    --text-muted: #a2aaa5;
-    --primary: #5fc4a8;
-    --primary-hover: #80d3bb;
-    --on-primary: #0e1311;
-    --accent: #f29a62;
-    --positive: #4cc38a;
-    --negative: #f2726a;
-    --warning: #e7b44a;
-    --info: #6aa6e8;
-    --chart-1: #5fc4a8;
-    --chart-2: #f29a62;
-    --chart-3: #6aa6e8;
-    --chart-4: #e2c25a;
-    --chart-5: #e98aa8;
-    --chart-6: #5cc6cf;
+    --background: #081a23;
+    --surface: #10262f;
+    --surface-muted: #18333e;
+    --border: #22404b;
+    --text: #f0f0ea;
+    --text-muted: #a9bdb6;
+    --primary: #5fa69b;
+    --primary-hover: #7dbab0;
+    --on-primary: #081a23;
+    --link: #5fa69b;
+    --accent: #b8cec6;
+    --positive: #5cc08a;
+    --negative: #f2786d;
+    --warning: #e2b451;
+    --info: #7fadde;
+    --chart-1: #5fa69b;
+    --chart-2: #e0a06a;
+    --chart-3: #7fadde;
+    --chart-4: #d9be5c;
+    --chart-5: #e48ea6;
+    --chart-6: #b8cec6;
     --chart-7: #c79a74;
-    --chart-8: #a3aba6;
+    --chart-8: #9aa8ad;
+    --glass: rgb(16 38 47 / 0.72);
+    --glass-border: rgb(240 240 234 / 0.08);
+    --elev-card: 0 0 0 1px rgb(240 240 234 / 0.05);
+    --elev-float: 0 0 0 1px rgb(240 240 234 / 0.08), 0 16px 40px rgb(0 0 0 / 0.45);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #111413;
-  --surface: #191d1b;
-  --surface-muted: #222725;
-  --border: #313834;
-  --text: #eaeeeb;
-  --text-muted: #a2aaa5;
-  --primary: #5fc4a8;
-  --primary-hover: #80d3bb;
-  --on-primary: #0e1311;
-  --accent: #f29a62;
-  --positive: #4cc38a;
-  --negative: #f2726a;
-  --warning: #e7b44a;
-  --info: #6aa6e8;
-  --chart-1: #5fc4a8;
-  --chart-2: #f29a62;
-  --chart-3: #6aa6e8;
-  --chart-4: #e2c25a;
-  --chart-5: #e98aa8;
-  --chart-6: #5cc6cf;
+  --background: #081a23;
+  --surface: #10262f;
+  --surface-muted: #18333e;
+  --border: #22404b;
+  --text: #f0f0ea;
+  --text-muted: #a9bdb6;
+  --primary: #5fa69b;
+  --primary-hover: #7dbab0;
+  --on-primary: #081a23;
+  --link: #5fa69b;
+  --accent: #b8cec6;
+  --positive: #5cc08a;
+  --negative: #f2786d;
+  --warning: #e2b451;
+  --info: #7fadde;
+  --chart-1: #5fa69b;
+  --chart-2: #e0a06a;
+  --chart-3: #7fadde;
+  --chart-4: #d9be5c;
+  --chart-5: #e48ea6;
+  --chart-6: #b8cec6;
   --chart-7: #c79a74;
-  --chart-8: #a3aba6;
+  --chart-8: #9aa8ad;
+  --glass: rgb(16 38 47 / 0.72);
+  --glass-border: rgb(240 240 234 / 0.08);
+  --elev-card: 0 0 0 1px rgb(240 240 234 / 0.05);
+  --elev-float: 0 0 0 1px rgb(240 240 234 / 0.08), 0 16px 40px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -95,6 +111,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
+  --color-link: var(--link);
   --color-accent: var(--accent);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
@@ -108,7 +125,13 @@
   --color-chart-6: var(--chart-6);
   --color-chart-7: var(--chart-7);
   --color-chart-8: var(--chart-8);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+  --shadow-card: var(--elev-card);
+  --shadow-float: var(--elev-float);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue",
+    sans-serif;
 }
 
 @layer base {
@@ -119,9 +142,34 @@
   body {
     @apply bg-background text-text antialiased;
     min-height: 100dvh;
+    letter-spacing: -0.006em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+/* Translucent material for navigation chrome (sidebar, tab bar). Falls back to an opaque surface
+   when the browser lacks backdrop-filter or the user asks for less transparency. */
+@utility glass {
+  background-color: var(--glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--surface);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

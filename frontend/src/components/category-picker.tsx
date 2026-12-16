@@ -90,7 +90,7 @@ export function CategoryPicker({
             id={id}
             aria-label={props["aria-label"]}
             className={cn(
-              "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted px-3 text-left text-sm",
+              "flex h-10 w-full items-center justify-between gap-2 rounded-xl bg-surface-muted px-3 text-left text-sm",
               className,
             )}
           >
@@ -192,7 +192,7 @@ function Option({
       >
         {category && <CategoryIconTile category={category} className="size-6 rounded-md [&_svg]:size-3.5" />}
         <span className={cn("flex-1 truncate", strong && "font-medium")}>{label}</span>
-        {selected && <Check className="size-4 text-primary" aria-label="Ausgewählt" />}
+        {selected && <Check className="size-4 text-link" aria-label="Ausgewählt" />}
       </button>
       {children}
     </li>

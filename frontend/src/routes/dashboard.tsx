@@ -30,7 +30,7 @@ function Kpi({ label, cents, tone }: { label: string; cents: number; tone?: "pos
       <p className="text-sm text-text-muted">{label}</p>
       <p
         className={cn(
-          "text-lg font-semibold whitespace-nowrap tabular-nums sm:mt-1 sm:text-2xl",
+          "text-lg font-semibold tracking-tight whitespace-nowrap tabular-nums sm:mt-1 sm:text-[26px]",
           tone === "positive" && cents > 0 && "text-positive",
         )}
       >
@@ -45,7 +45,7 @@ function AccountsCard({ data }: { data: Dashboard }) {
     <Card>
       <div className="flex items-baseline justify-between gap-2">
         <CardTitle>Konten</CardTitle>
-        <Link to="/accounts" className="text-sm text-primary hover:underline">
+        <Link to="/accounts" className="text-sm text-link hover:underline">
           Alle Konten
         </Link>
       </div>
@@ -57,7 +57,7 @@ function AccountsCard({ data }: { data: Dashboard }) {
               <Link
                 to="/accounts/$accountId"
                 params={{ accountId: account.id }}
-                className="flex items-center gap-3 py-2.5 hover:text-primary"
+                className="flex items-center gap-3 py-2.5 hover:text-link"
               >
                 <Icon className="size-4 shrink-0 text-text-muted" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
@@ -190,7 +190,7 @@ export function DashboardPage({ month }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Übersicht</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Übersicht</h1>
         <MonthSwitcher
           month={month}
           onChange={(next) => void navigate({ to: "/", search: { month: next } })}
@@ -221,7 +221,7 @@ export function DashboardPage({ month }: Props) {
             <Link
               to="/transactions"
               search={{ period: "all", uncategorized: true }}
-              className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm hover:bg-surface-muted"
+              className="flex items-center gap-3 rounded-2xl bg-surface shadow-card px-4 py-3 text-sm hover:bg-surface-muted"
             >
               <Tag className="size-4 text-accent" aria-hidden />
               <span className="flex-1">
@@ -234,8 +234,8 @@ export function DashboardPage({ month }: Props) {
 
           <SuggestionsBanner />
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <AvailableTile />
+          <AvailableTile />
+          <div className="grid gap-3 sm:grid-cols-3">
             <Kpi label="Einnahmen" cents={data.income_cents} tone="positive" />
             <Kpi label="Ausgaben" cents={-data.expense_cents} />
             <Kpi label="Saldo" cents={data.net_cents} tone="positive" />

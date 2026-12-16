@@ -6,13 +6,13 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-border bg-surface-muted transition-colors",
-        "data-[state=checked]:border-primary data-[state=checked]:bg-primary disabled:opacity-50",
+        "inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full bg-border p-0.5 transition-colors duration-200",
+        "data-[state=checked]:bg-primary disabled:opacity-50",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="block size-4 translate-x-1 rounded-full bg-text-muted transition-transform data-[state=checked]:translate-x-6 data-[state=checked]:bg-on-primary" />
+      <SwitchPrimitive.Thumb className="block size-[27px] rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.2)] transition-transform duration-200 data-[state=checked]:translate-x-5" />
     </SwitchPrimitive.Root>
   );
 }

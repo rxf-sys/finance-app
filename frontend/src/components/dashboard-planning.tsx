@@ -16,6 +16,7 @@ import { daysUntil, deadlineDistance, kindIcon } from "@/lib/contracts";
 import { summarize } from "@/lib/forecast";
 import { formatDate } from "@/lib/format";
 import { formatMoney, formatSignedMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { BudgetRow } from "@/routes/budgets";
 
 /** Projected balance at the end of the one-month forecast; links to the full forecast. */
@@ -26,7 +27,7 @@ export function ForecastTile() {
   return (
     <Link
       to="/forecast"
-      className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:bg-surface-muted"
+      className="flex items-center gap-3 rounded-2xl bg-surface shadow-card px-4 py-3 hover:bg-surface-muted"
     >
       <TrendingUp className="size-5 shrink-0 text-text-muted" aria-hidden />
       <span className="min-w-0 flex-1">
@@ -44,21 +45,25 @@ export function ForecastTile() {
   );
 }
 
+/** Hero surface of the dashboard: the brand gradient keeps white text above 5:1 at both stops. */
+const HERO =
+  "relative overflow-hidden bg-gradient-to-br from-[#0e4d55] to-[#147b78] p-5 text-white shadow-float sm:p-6";
+
 /** "Frei verfügbar" tile; the popover explains where the number comes from. */
 export function AvailableTile() {
   const { data } = useQuery(availableQuery);
-  if (!data) return <Card className="p-4 text-sm text-text-muted">Frei verfügbar …</Card>;
+  if (!data) return <Card className={cn(HERO, "text-sm")}>Frei verfügbar …</Card>;
   const payments = data.items.filter((item) => item.amount_cents < 0);
   const incomes = data.items.filter((item) => item.amount_cents > 0);
   return (
-    <Card className="flex items-baseline justify-between gap-3 p-4 sm:block">
+    <Card className={HERO}>
       <div className="flex items-center gap-1">
-        <p className="text-sm text-text-muted">Frei verfügbar</p>
+        <p className="text-sm font-medium">Frei verfügbar</p>
         <Popover>
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="rounded-full p-1 text-text-muted hover:bg-surface-muted"
+              className="rounded-full p-1 text-white hover:bg-white/15"
               aria-label="So wird Frei verfügbar berechnet"
             >
               <CircleHelp className="size-3.5" aria-hidden />
@@ -114,9 +119,10 @@ export function AvailableTile() {
           </PopoverContent>
         </Popover>
       </div>
-      <p className="text-lg font-semibold whitespace-nowrap tabular-nums sm:mt-1 sm:text-2xl">
+      <p className="mt-1 text-[34px] leading-tight font-bold tracking-tight whitespace-nowrap tabular-nums sm:text-[44px]">
         {formatMoney(data.available_cents)}
       </p>
+      <p className="mt-1 text-sm">Nach geplanten Zahlungen und Einnahmen bis Monatsende</p>
     </Card>
   );
 }
@@ -129,7 +135,7 @@ export function SuggestionsBanner() {
   return (
     <Link
       to="/contracts"
-      className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm hover:bg-surface-muted"
+      className="flex items-center gap-3 rounded-2xl bg-surface shadow-card px-4 py-3 text-sm hover:bg-surface-muted"
     >
       <Lightbulb className="size-4 shrink-0 text-accent" aria-hidden />
       <span className="flex-1">
@@ -150,14 +156,14 @@ export function BudgetsCard({ month }: { month: string }) {
     <Card>
       <div className="flex items-baseline justify-between gap-2">
         <CardTitle>Budgets</CardTitle>
-        <Link to="/budgets" search={{ month }} className="text-sm text-primary hover:underline">
+        <Link to="/budgets" search={{ month }} className="text-sm text-link hover:underline">
           Alle Budgets
         </Link>
       </div>
       {top.length === 0 ? (
         <CardDescription>
           Noch keine Budgets.{" "}
-          <Link to="/budgets" search={{ month }} className="text-primary underline">
+          <Link to="/budgets" search={{ month }} className="text-link underline">
             Budget anlegen
           </Link>
         </CardDescription>
@@ -185,7 +191,7 @@ export function UpcomingCard() {
     <Card>
       <div className="flex items-baseline justify-between gap-2">
         <CardTitle>Nächste Abbuchungen</CardTitle>
-        <Link to="/contracts" className="text-sm text-primary hover:underline">
+        <Link to="/contracts" className="text-sm text-link hover:underline">
           Alle Verträge
         </Link>
       </div>
@@ -200,7 +206,7 @@ export function UpcomingCard() {
                 <Link
                   to="/contracts/$contractId"
                   params={{ contractId: contract.id }}
-                  className="flex items-center gap-3 py-2.5 hover:text-primary"
+                  className="flex items-center gap-3 py-2.5 hover:text-link"
                 >
                   <Icon className="size-4 shrink-0 text-text-muted" aria-hidden />
                   <span className="min-w-0 flex-1">

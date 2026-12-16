@@ -87,7 +87,7 @@ function Stepper({ step }: { step: Step }) {
               className={cn(
                 "flex size-6 items-center justify-center rounded-full border text-xs",
                 done && "border-primary bg-primary text-on-primary",
-                current && "border-primary text-primary",
+                current && "border-primary text-link",
                 !done && !current && "border-border text-text-muted",
               )}
             >
@@ -307,7 +307,7 @@ export function ImportPage({ account: preselected }: { account?: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Import</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Import</h1>
         <Stepper step={step} />
       </div>
 

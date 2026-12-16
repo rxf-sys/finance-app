@@ -151,7 +151,7 @@ function GoalForm({ goal, onDone }: { goal?: Goal; onDone: (saved?: Goal) => voi
                 className={cn(
                   "flex size-9 items-center justify-center rounded-lg border",
                   icon === choice
-                    ? "border-primary bg-primary/10 text-primary"
+                    ? "border-primary bg-primary/10 text-link"
                     : "border-border text-text-muted hover:bg-surface-muted",
                 )}
               >

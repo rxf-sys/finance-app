@@ -437,7 +437,7 @@ export function ReportsPage({ year }: { year: number }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Berichte</h1>
+        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Berichte</h1>
         <YearSwitcher
           year={year}
           onChange={(next) => void navigate({ to: "/reports", search: { year: next } })}

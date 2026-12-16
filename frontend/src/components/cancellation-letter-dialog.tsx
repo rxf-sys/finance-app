@@ -37,7 +37,7 @@ function LetterBody({ letter }: { letter: Letter }) {
   return (
     <>
       <div className="mt-4 space-y-3">
-        <div className="rounded-lg border border-border bg-surface-muted p-4">
+        <div className="rounded-xl bg-surface-muted p-4">
           <p className="text-xs text-text-muted">An: {letter.recipient_name}</p>
           <p className="mt-2 text-sm font-semibold">{letter.subject}</p>
           <p className="mt-3 text-sm whitespace-pre-wrap">{letter.body}</p>
