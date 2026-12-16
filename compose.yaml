@@ -37,7 +37,7 @@ services:
       retries: 6
 
   api:
-    image: ghcr.io/rxf-sys/finance-app-api:${APP_VERSION:-latest}
+    image: ghcr.io/rxf-sys/finance-app-api:${APP_VERSION:?set APP_VERSION in .env}
     build: ./backend
     restart: unless-stopped
     environment: *app-env
@@ -48,7 +48,7 @@ services:
     networks: [internal, edge]
 
   worker:
-    image: ghcr.io/rxf-sys/finance-app-api:${APP_VERSION:-latest}
+    image: ghcr.io/rxf-sys/finance-app-api:${APP_VERSION:?set APP_VERSION in .env}
     restart: unless-stopped
     command: ["procrastinate", "--app=app.worker.app", "worker"]
     environment: *app-env
@@ -62,7 +62,7 @@ services:
       timeout: 10s
 
   web:
-    image: ghcr.io/rxf-sys/finance-app-web:${APP_VERSION:-latest}
+    image: ghcr.io/rxf-sys/finance-app-web:${APP_VERSION:?set APP_VERSION in .env}
     build: ./frontend
     restart: unless-stopped
     depends_on:
@@ -80,7 +80,7 @@ services:
     networks: [edge]
 
   backup:
-    image: ghcr.io/rxf-sys/finance-app-backup:${APP_VERSION:-latest}
+    image: ghcr.io/rxf-sys/finance-app-backup:${APP_VERSION:?set APP_VERSION in .env}
     build: ./deploy/backup
     restart: unless-stopped
     environment:

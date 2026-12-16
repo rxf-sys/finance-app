@@ -66,13 +66,30 @@ Der `backup`-Dienst sichert täglich um 02:30 (`BACKUP_SCHEDULE`) per `pg_dump` 
 unter `BACKUP_DIR` (Standard `./backups`). Für ein NAS den Share auf der VM mounten und `BACKUP_DIR`
 darauf zeigen lassen. Aufbewahrung: 7 täglich, 4 wöchentlich, 12 monatlich.
 
-Wiederherstellung testen (einmal pro Quartal):
+Nach jedem Lauf prüft `restic check` die Struktur des Repositorys.
+
+**Wiederherstellung testen (einmal pro Quartal):** spielt einen Snapshot in eine Wegwerf-Datenbank
+`finance_restore_check` neben der echten ein, prüft Migrationsstand und Anzahl der Benutzer und löscht sie
+wieder. Die laufende Datenbank bleibt unberührt.
 
 ```sh
 docker compose exec backup restic snapshots
-docker compose exec backup sh -c 'restic dump latest finance.dump > /backups/restore-test.dump'
-docker compose exec -T db pg_restore --list < backups/restore-test.dump | head
+docker compose exec backup restore-check.sh            # oder: restore-check.sh <snapshot-id>
+# Restore check OK: migration 0e1dedbd7b3d, 2 users, 1234 transactions
 ```
+
+**Ernstfall: Datenbank aus dem Backup ersetzen.** Das Skript verweigert die Arbeit, solange noch andere
+Verbindungen offen sind, und läuft in einer Transaktion: Bricht es ab, bleibt die Datenbank wie sie war.
+
+```sh
+docker compose stop api worker web
+docker compose exec backup restore.sh latest --confirm   # oder eine Snapshot-ID aus `restic snapshots`
+docker compose up -d
+```
+
+Auf einer neuen VM zuerst `secrets/` mit denselben Werten anlegen (vor allem `fa_encryption_key` und
+`restic_password` aus dem Passwortmanager, siehe Schritt 4), `BACKUP_DIR` auf das alte Repository zeigen
+lassen und nur `db` und `backup` starten (`docker compose up -d db backup`), dann wie oben fortfahren.
 
 Zusätzlich einen Proxmox-Backup-Job für die ganze VM anlegen.
 
@@ -188,10 +205,23 @@ der Schalter wieder eingeschaltet werden. Die Abos anderer Geräte bleiben beste
 
 ## Updates
 
+Releases sind Git-Tags `vX.Y.Z`; die CI baut dafür Images mit den Tags `X.Y.Z` und `X.Y`. In `.env` steht
+die Version, die laufen soll (`APP_VERSION=1.0.0`).
+
 ```sh
 git pull
+# APP_VERSION in .env auf die neue Version setzen
 docker compose pull && docker compose up -d   # Migrationen laufen beim Start des api-Dienstes
 ```
+
+**Rollback:** `APP_VERSION` auf die vorige Version zurücksetzen und `docker compose up -d`. Hat die neue
+Version Migrationen mitgebracht, vorher das Backup von vor dem Update einspielen (siehe *Backups*), weil
+die alte Version das neue Schema nicht kennt. Vor einem Update daher ein Backup auslösen:
+`docker compose exec backup backup.sh`.
+
+**Neue Version veröffentlichen:** `version` in `backend/pyproject.toml` und `frontend/package.json`
+anheben (`cd backend && uv lock`), mergen, dann auf `main` taggen: `git tag v1.0.1 && git push origin v1.0.1`.
+Die CI bricht ab, wenn Tag und Version nicht übereinstimmen.
 
 ## Fehlerbilder
 
@@ -199,3 +229,6 @@ docker compose pull && docker compose up -d   # Migrationen laufen beim Start de
 - **403 „token invalid“**: `FA_CF_ACCESS_AUD` oder `FA_CF_ACCESS_TEAM_DOMAIN` in `.env` prüfen.
 - **Passkey-Fehler**: `FA_WEBAUTHN_RP_ID` muss genau der Hostname sein, `FA_PUBLIC_ORIGIN` die volle URL.
 - **TOTP-Gerät verloren**: `docker compose exec api python -m app.cli reset-totp --email <mail>`.
+- **Passwort vergessen oder Passkey verloren**: `docker compose exec api python -m app.cli reset-password --email <mail>`
+  setzt ein neues Passwort, hebt eine Sperre auf und beendet alle Sitzungen. Mit `--remove-passkeys` werden
+  zusätzlich alle Passkeys gelöscht (z. B. bei gestohlenem Gerät); danach unter *Sicherheit* neu anlegen.

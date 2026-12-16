@@ -6,6 +6,7 @@ RUN apk upgrade --no-cache \
     && apk add --no-cache postgresql18-client restic tini \
     && pg_dump --version | grep -q "(PostgreSQL) 18\."
 COPY backup.sh /usr/local/bin/backup.sh
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod 755 /usr/local/bin/backup.sh /usr/local/bin/entrypoint.sh
+COPY entrypoint.sh restore.sh restore-check.sh /usr/local/bin/
+RUN chmod 755 /usr/local/bin/backup.sh /usr/local/bin/entrypoint.sh \
+    /usr/local/bin/restore.sh /usr/local/bin/restore-check.sh
 ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/entrypoint.sh"]
