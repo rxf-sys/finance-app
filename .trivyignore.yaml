@@ -43,4 +43,4 @@ vulnerabilities:
     paths:
       - usr/bin/caddy
     expired_at: 2027-01-31
-    statement: klauspost/compress zstd DoS in the Caddy binary; our Caddyfile does not decode zstd request bodies.
+    statement: klauspost/compress zstd decoder DoS in the Caddy binary; our Caddyfile only uses zstd to encode responses.
