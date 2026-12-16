@@ -18,8 +18,8 @@ export function DialogContent({
       <DialogPrimitive.Content
         className={cn(
           "fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-y-auto bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-float",
-          "inset-x-0 bottom-0 rounded-t-[28px]",
-          "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px] sm:pb-6",
+          "inset-x-0 bottom-0 rounded-t-[26px]",
+          "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[26px] sm:pb-6",
           className,
         )}
         {...props}

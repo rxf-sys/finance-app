@@ -128,7 +128,7 @@ export function HouseholdPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Haushalt {household.data?.name}</h1>
+      <h1 className="text-[34px] leading-[41px] font-bold">Haushalt {household.data?.name}</h1>
       <Card>
         <CardTitle>Mitglieder</CardTitle>
         {household.isError && (

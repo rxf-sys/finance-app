@@ -16,10 +16,7 @@ export function DropdownMenuContent({
         align={align}
         sideOffset={4}
         collisionPadding={8}
-        className={cn(
-          "z-[60] min-w-48 p-1.5 glass rounded-2xl border border-glass-border shadow-float",
-          className,
-        )}
+        className={cn("z-[60] min-w-48 p-1.5 glass rounded-2xl", className)}
         {...props}
       />
     </DropdownPrimitive.Portal>

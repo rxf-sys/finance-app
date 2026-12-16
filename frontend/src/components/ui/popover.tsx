@@ -16,10 +16,7 @@ export function PopoverContent({
         align={align}
         sideOffset={6}
         collisionPadding={8}
-        className={cn(
-          "z-[60] w-72 max-w-[calc(100vw-1rem)] p-2 glass rounded-2xl border border-glass-border shadow-float",
-          className,
-        )}
+        className={cn("z-[60] w-72 max-w-[calc(100vw-1rem)] p-2 glass rounded-2xl", className)}
         {...props}
       />
     </PopoverPrimitive.Portal>

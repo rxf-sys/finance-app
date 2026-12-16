@@ -26,7 +26,7 @@ type Props = { month: string };
 
 function Kpi({ label, cents, tone }: { label: string; cents: number; tone?: "positive" }) {
   return (
-    <Card className="flex items-baseline justify-between gap-3 p-4 sm:block">
+    <Card className="flex items-baseline justify-between gap-3 p-4 max-sm:rounded-none max-sm:shadow-none sm:block">
       <p className="text-sm text-text-muted">{label}</p>
       <p
         className={cn(
@@ -190,7 +190,7 @@ export function DashboardPage({ month }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Übersicht</h1>
+        <h1 className="text-[34px] leading-[41px] font-bold">Übersicht</h1>
         <MonthSwitcher
           month={month}
           onChange={(next) => void navigate({ to: "/", search: { month: next } })}
@@ -221,7 +221,7 @@ export function DashboardPage({ month }: Props) {
             <Link
               to="/transactions"
               search={{ period: "all", uncategorized: true }}
-              className="flex items-center gap-3 rounded-2xl bg-surface shadow-card px-4 py-3 text-sm hover:bg-surface-muted"
+              className="flex items-center gap-3 rounded-3xl bg-surface shadow-card px-4 py-3 text-sm hover:bg-surface-muted"
             >
               <Tag className="size-4 text-accent" aria-hidden />
               <span className="flex-1">
@@ -235,7 +235,7 @@ export function DashboardPage({ month }: Props) {
           <SuggestionsBanner />
 
           <AvailableTile />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid overflow-hidden rounded-3xl bg-surface shadow-card max-sm:divide-y max-sm:divide-border sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:rounded-none sm:bg-transparent sm:shadow-none">
             <Kpi label="Einnahmen" cents={data.income_cents} tone="positive" />
             <Kpi label="Ausgaben" cents={-data.expense_cents} />
             <Kpi label="Saldo" cents={data.net_cents} tone="positive" />

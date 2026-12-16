@@ -217,7 +217,7 @@ function CategoryTable({ year }: { year: number }) {
         <h2 id="category-report" className="text-lg font-semibold">
           Kategorien nach Monat
         </h2>
-        <fieldset className="flex gap-1 rounded-lg bg-surface-muted p-1">
+        <fieldset className="segmented">
           <legend className="sr-only">Art</legend>
           {(
             [
@@ -230,10 +230,7 @@ function CategoryTable({ year }: { year: number }) {
               type="button"
               aria-pressed={kind === value}
               onClick={() => setKind(value)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm",
-                kind === value ? "bg-surface font-medium shadow-sm" : "text-text-muted hover:text-text",
-              )}
+              className="segment"
             >
               {label}
             </button>
@@ -437,7 +434,7 @@ export function ReportsPage({ year }: { year: number }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Berichte</h1>
+        <h1 className="text-[34px] leading-[41px] font-bold">Berichte</h1>
         <YearSwitcher
           year={year}
           onChange={(next) => void navigate({ to: "/reports", search: { year: next } })}

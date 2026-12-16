@@ -27,7 +27,7 @@ export function ForecastTile() {
   return (
     <Link
       to="/forecast"
-      className="flex items-center gap-3 rounded-2xl bg-surface shadow-card px-4 py-3 hover:bg-surface-muted"
+      className="flex items-center gap-3 rounded-3xl bg-surface shadow-card px-4 py-3 hover:bg-surface-muted"
     >
       <TrendingUp className="size-5 shrink-0 text-text-muted" aria-hidden />
       <span className="min-w-0 flex-1">
@@ -135,7 +135,7 @@ export function SuggestionsBanner() {
   return (
     <Link
       to="/contracts"
-      className="flex items-center gap-3 rounded-2xl bg-surface shadow-card px-4 py-3 text-sm hover:bg-surface-muted"
+      className="flex items-center gap-3 rounded-3xl bg-surface shadow-card px-4 py-3 text-sm hover:bg-surface-muted"
     >
       <Lightbulb className="size-4 shrink-0 text-accent" aria-hidden />
       <span className="flex-1">

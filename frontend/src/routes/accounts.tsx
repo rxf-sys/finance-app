@@ -77,8 +77,8 @@ export function AccountsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Konten</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[34px] leading-[41px] font-bold">Konten</h1>
         <Button onClick={() => setCreating(true)}>
           <Plus aria-hidden /> Konto anlegen
         </Button>
@@ -93,7 +93,7 @@ export function AccountsPage() {
           </CardDescription>
         </Card>
       ) : (
-        <ul className="divide-y divide-border rounded-2xl bg-surface shadow-card">
+        <ul className="divide-y divide-border rounded-3xl bg-surface shadow-card">
           {[...active, ...archived].map((account) => (
             <AccountRow key={account.id} account={account} lastSyncAt={lastSyncAt.get(account.id)} />
           ))}

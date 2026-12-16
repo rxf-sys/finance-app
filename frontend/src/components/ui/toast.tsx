@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role={toast.tone === "error" ? "alert" : "status"}
             className={cn(
-              "glass pointer-events-auto max-w-md rounded-full border border-glass-border px-5 py-2.5 text-sm font-medium shadow-float",
+              "glass pointer-events-auto max-w-md rounded-full px-5 py-2.5 text-sm font-medium",
               toast.tone === "error" ? "text-negative" : "text-text",
             )}
           >

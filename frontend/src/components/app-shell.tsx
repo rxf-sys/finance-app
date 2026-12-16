@@ -138,19 +138,19 @@ export function AppShell() {
   return (
     <ToastProvider>
       <div className="flex min-h-dvh">
-        <aside className="glass sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-glass-border px-3 py-5 md:flex">
-          <div className="flex items-center gap-2.5 px-2">
+        <aside className="glass sticky top-2.5 m-2.5 mr-0 hidden h-[calc(100dvh-20px)] w-60 shrink-0 flex-col overflow-y-auto rounded-[18px] p-2.5 md:flex">
+          <div className="flex items-center gap-2.5 px-2 pt-1.5">
             <span
-              className="size-8 shrink-0 rounded-[10px] bg-gradient-to-br from-[#147b78] to-[#0e4d55] shadow-card"
+              className="size-7 shrink-0 rounded-[8px] bg-gradient-to-br from-[#147b78] to-[#0e4d55]"
               aria-hidden
             />
-            <p className="text-[15px] font-semibold tracking-tight">Orynthia Finance</p>
+            <p className="text-[15px] font-semibold">Orynthia Finance</p>
           </div>
-          <nav className="mt-6 flex flex-col gap-5" aria-label="Hauptnavigation">
+          <nav className="mt-2 flex flex-col" aria-label="Hauptnavigation">
             {SIDEBAR_SECTIONS.map((section) => (
               <div key={section.title}>
-                <p className="px-2.5 pb-1 text-xs font-semibold text-text-muted">{section.title}</p>
-                <div className="flex flex-col gap-0.5">
+                <p className="mt-4 mb-1 px-2 text-[13px] font-bold text-text-muted">{section.title}</p>
+                <div className="flex flex-col gap-px">
                   {section.items.map((item) => {
                     const active = isActive(pathname, item);
                     return (
@@ -159,15 +159,12 @@ export function AppShell() {
                         to={item.to}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex items-center gap-3 rounded-[10px] px-2.5 py-1.5 text-sm text-text transition-colors hover:bg-surface-muted/70",
-                          active && "bg-primary/15 font-medium hover:bg-primary/15",
+                          "flex h-9 items-center gap-2.5 rounded-lg px-2 text-[15px] font-[510] text-text transition-colors hover:bg-selection",
+                          active && "bg-selection",
                         )}
                       >
-                        <item.icon
-                          className={cn("size-[18px] text-text-muted", active && "text-link")}
-                          aria-hidden
-                        />
-                        {item.label}
+                        <item.icon className="size-5 shrink-0 text-link" aria-hidden />
+                        <span className="truncate">{item.label}</span>
                       </Link>
                     );
                   })}
@@ -175,14 +172,27 @@ export function AppShell() {
               </div>
             ))}
           </nav>
+          <div className="mt-auto flex items-center gap-2.5 px-2 pt-4 pb-1">
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-on-primary"
+              aria-hidden
+            >
+              {me?.display_name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[13px] font-semibold">{me?.display_name}</span>
+              <span className="block truncate text-xs text-text-muted">{me?.household_name}</span>
+            </span>
+          </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="glass sticky top-0 z-30 flex h-14 items-center justify-between border-b border-glass-border px-4 sm:px-6">
-            <p className="truncate text-sm text-text-muted">
-              {me?.household_name} · <span className="font-medium text-text">{me?.display_name}</span>
-            </p>
-            <div className="flex items-center gap-1">
+          <header className="pointer-events-none sticky top-0 z-30 flex justify-end px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 md:pt-4">
+            <div
+              role="toolbar"
+              aria-label="Konto"
+              className="glass-control pointer-events-auto flex items-center gap-0.5 rounded-full p-1 [&_button]:rounded-full [&_button:hover]:bg-selection"
+            >
               <NotificationBell />
               <Button
                 variant="ghost"
@@ -199,12 +209,12 @@ export function AppShell() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-32 sm:px-6 md:pt-8 md:pb-10">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-32 sm:px-6 md:pb-10">
             <Outlet />
           </main>
 
           <nav
-            className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 gap-1 rounded-full border border-glass-border p-1.5 shadow-float md:hidden"
+            className="glass-control fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-30 grid h-[62px] w-[min(360px,calc(100vw-32px))] -translate-x-1/2 grid-cols-4 rounded-full p-1 md:hidden"
             aria-label="Tabs"
           >
             {TAB_NAV.map((item) => {
@@ -215,8 +225,8 @@ export function AppShell() {
                   to={item.to}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium text-text-muted transition-colors",
-                    active && "bg-primary/15 text-text",
+                    "flex h-[54px] flex-col items-center justify-center gap-[3px] rounded-full text-[10px] leading-3 font-[590] text-text transition-colors",
+                    active && "bg-selection",
                   )}
                 >
                   <item.icon className={cn("size-[22px]", active && "text-link")} aria-hidden />

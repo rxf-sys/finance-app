@@ -26,7 +26,6 @@ import {
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { useContractAction } from "@/lib/use-contract-action";
-import { cn } from "@/lib/utils";
 
 const ALL_ACCOUNTS = "all";
 
@@ -212,7 +211,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Verträge</h1>
+        <h1 className="text-[34px] leading-[41px] font-bold">Verträge</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => detect.mutate()} disabled={detect.isPending}>
             <FileSearch aria-hidden />
@@ -244,7 +243,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
             Meine Verträge
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <fieldset className="m-0 flex min-w-0 rounded-xl bg-surface-muted p-0.5">
+            <fieldset className="segmented m-0 min-w-0">
               <legend className="sr-only">Status</legend>
               {LIST_STATUSES.map((value) => (
                 <button
@@ -252,10 +251,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
                   type="button"
                   aria-pressed={status === value}
                   onClick={() => setFilter({ status: value === "confirmed" ? undefined : value })}
-                  className={cn(
-                    "rounded-[10px] px-3 py-1.5 text-sm font-medium text-text-muted transition-colors",
-                    status === value && "bg-surface text-text shadow-card",
-                  )}
+                  className="segment"
                 >
                   {value === "confirmed" ? "Aktiv" : CONTRACT_STATUS_LABEL[value]}
                 </button>
@@ -283,7 +279,7 @@ export function ContractsPage({ search }: { search: ContractSearch }) {
             </CardDescription>
           </Card>
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface shadow-card">
+          <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-surface shadow-card">
             {contracts.map((contract) => (
               <ContractRow key={contract.id} contract={contract} />
             ))}

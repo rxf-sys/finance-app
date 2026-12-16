@@ -302,7 +302,7 @@ export function SecurityPage() {
   const { data: me } = useSuspenseQuery(meQuery);
   return (
     <div className="space-y-4">
-      <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Sicherheit</h1>
+      <h1 className="text-[34px] leading-[41px] font-bold">Sicherheit</h1>
       <PasskeySection />
       <TotpSection enabled={Boolean(me?.has_totp)} />
       <PasswordSection />

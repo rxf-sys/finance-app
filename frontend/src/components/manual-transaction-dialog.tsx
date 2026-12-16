@@ -14,7 +14,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { toIsoDate } from "@/lib/dates";
 import { parseMoneyInput } from "@/lib/money";
-import { cn } from "@/lib/utils";
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; defaultAccountId?: string };
 
@@ -94,7 +93,7 @@ function ManualForm({ defaultAccountId, onDone }: { defaultAccountId?: string; o
         />
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium">Art</legend>
-          <div className="grid h-10 grid-cols-2 gap-0.5 rounded-xl bg-surface-muted p-0.5">
+          <div className="segmented w-full">
             {(
               [
                 ["out", "Ausgabe"],
@@ -106,10 +105,7 @@ function ManualForm({ defaultAccountId, onDone }: { defaultAccountId?: string; o
                 type="button"
                 aria-pressed={direction === value}
                 onClick={() => setDirection(value)}
-                className={cn(
-                  "rounded-[10px] text-sm font-medium transition-colors",
-                  direction === value ? "bg-surface text-text shadow-card" : "text-text-muted",
-                )}
+                className="segment flex-1"
               >
                 {label}
               </button>

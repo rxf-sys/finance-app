@@ -23,17 +23,27 @@ Status colours (positive, negative, warning, info) and charts 2 to 8 are muted c
 ## Look
 
 Oriented on Apple's Human Interface Guidelines
-([Materials](https://developer.apple.com/design/human-interface-guidelines/materials)):
+([Materials](https://developer.apple.com/design/human-interface-guidelines/materials)) and the
+measurements of [Puppertino](https://puppertino.com) (MIT, values re-implemented in Tailwind, no
+dependency):
 
-- Content sits on solid surfaces: white cards (`rounded-2xl`, soft `shadow-card`, no border)
-  on the off-white background; in dark mode cards are a lighter petrol with a hairline.
-- Translucency (`glass` utility: blur plus saturation) is reserved for navigation chrome:
-  sidebar, top bar, floating tab bar, menus, popovers and toasts. It falls back to an opaque
+- Content sits on solid surfaces: white cards (`rounded-3xl`, hairline `shadow-card`) on the
+  off-white background; in dark mode cards are a lighter petrol with a hairline.
+- Liquid Glass only for navigation chrome. `glass` (sidebar, menus, popovers, toasts) and
+  `glass-control` (tab bar, toolbar capsule) combine blur 30 px, saturation 180 % and the glass
+  edge: a 0.5 px keyline outside and a 1 px specular rim inside. Both fall back to an opaque
   surface without `backdrop-filter` or with `prefers-reduced-transparency`.
-- System font stack (SF Pro on Apple devices), large titles (28/34 px, bold, tight tracking).
-- Capsule buttons; secondary buttons are tinted fills, not outlines. Inputs are filled fields
-  with a focus ring. Tabs and filters use a segmented control. Switches follow iOS proportions.
-- Dialogs are bottom sheets on phones and centred sheets from `sm` up.
+- Desktop: floating glass sidebar (240 px, radius 18 px), 36 px rows at 15 px, accent-tinted
+  icons, quiet selection capsule, account in the footer; toolbar capsule top right.
+- Phone: no top bar; a glass toolbar capsule and a 34 px large title. Floating tab bar capsule
+  (62 px, max 360 px) with a selection pill. "Mehr" is an inset grouped list (52 px rows,
+  30 px icon tiles, radius 24 px) with a profile card on top.
+- System font stack (SF Pro on Apple devices); large titles 34/41 px bold with slightly positive
+  tracking, smaller headings tighten.
+- Capsule buttons with a light inner highlight; secondary buttons are tinted fills. Segmented
+  controls (`segmented` / `segment` utilities) are capsules with the selected segment in the
+  primary. Switches use iOS 26 proportions (64 × 28 px).
+- Dialogs are bottom sheets on phones and centred sheets from `sm` up (radius 26 px).
 - The "Frei verfügbar" hero uses the gradient `#0e4d55` to `#147b78` with white text
   (9.50 to 5.08:1).
 

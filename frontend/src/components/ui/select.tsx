@@ -39,7 +39,7 @@ export function Select({ value, onValueChange, options, id, className, disabled,
           position="popper"
           sideOffset={4}
           collisionPadding={8}
-          className="z-[70] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden glass rounded-2xl border border-glass-border shadow-float"
+          className="z-[70] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden glass rounded-2xl"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => (

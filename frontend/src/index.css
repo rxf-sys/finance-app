@@ -30,10 +30,17 @@
   --chart-6: #0e4d55;
   --chart-7: #7d5a3c;
   --chart-8: #68757a;
-  --glass: rgb(255 255 255 / 0.72);
+  --glass: rgb(232 236 231 / 0.72);
+  --glass-control: rgb(246 246 242 / 0.68);
   --glass-border: rgb(8 26 35 / 0.08);
-  --elev-card: 0 1px 2px rgb(8 26 35 / 0.04), 0 6px 20px rgb(8 26 35 / 0.05);
-  --elev-float: 0 2px 6px rgb(8 26 35 / 0.06), 0 16px 40px rgb(8 26 35 / 0.12);
+  --glass-edge:
+    0 0 0 0.5px rgb(0 0 0 / 0.12), -1px 0 0 -0.25px rgb(0 0 0 / 0.22), 1px 0 0 -0.25px rgb(0 0 0 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.7),
+    inset 0 6px 6px -6px rgb(255 255 255 / 0.3), inset 0 -12px 10px -6px rgb(255 255 255 / 0.4);
+  --glass-shadow: 0 8px 15px rgb(8 26 35 / 0.04);
+  --selection: rgb(8 26 35 / 0.075);
+  --elev-card: 0 0 0 0.5px rgb(8 26 35 / 0.08), 0 1px 2px rgb(8 26 35 / 0.06);
+  --elev-float: 0 0 0 0.5px rgb(8 26 35 / 0.08), 0 18px 48px rgb(8 26 35 / 0.18);
   color-scheme: light;
 }
 
@@ -63,9 +70,16 @@
     --chart-7: #c79a74;
     --chart-8: #9aa8ad;
     --glass: rgb(16 38 47 / 0.72);
+    --glass-control: rgb(30 62 72 / 0.62);
     --glass-border: rgb(240 240 234 / 0.08);
-    --elev-card: 0 0 0 1px rgb(240 240 234 / 0.05);
-    --elev-float: 0 0 0 1px rgb(240 240 234 / 0.08), 0 16px 40px rgb(0 0 0 / 0.45);
+    --glass-edge:
+      0 0 0 0.5px rgb(0 0 0 / 0.8), -1px 0 0 -0.25px rgb(0 0 0 / 0.3), 1px 0 0 -0.25px rgb(0 0 0 / 0.3),
+      inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.2),
+      inset 0 6px 6px -6px rgb(255 255 255 / 0.05), inset 0 -12px 10px -6px rgb(255 255 255 / 0.06);
+    --glass-shadow: 0 8px 15px rgb(0 0 0 / 0.1);
+    --selection: rgb(240 240 234 / 0.085);
+    --elev-card: 0 0 0 0.5px rgb(240 240 234 / 0.07);
+    --elev-float: 0 0 0 0.5px rgb(240 240 234 / 0.1), 0 18px 48px rgb(0 0 0 / 0.45);
     color-scheme: dark;
   }
 }
@@ -95,9 +109,16 @@
   --chart-7: #c79a74;
   --chart-8: #9aa8ad;
   --glass: rgb(16 38 47 / 0.72);
+  --glass-control: rgb(30 62 72 / 0.62);
   --glass-border: rgb(240 240 234 / 0.08);
-  --elev-card: 0 0 0 1px rgb(240 240 234 / 0.05);
-  --elev-float: 0 0 0 1px rgb(240 240 234 / 0.08), 0 16px 40px rgb(0 0 0 / 0.45);
+  --glass-edge:
+    0 0 0 0.5px rgb(0 0 0 / 0.8), -1px 0 0 -0.25px rgb(0 0 0 / 0.3), 1px 0 0 -0.25px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.2),
+    inset 0 6px 6px -6px rgb(255 255 255 / 0.05), inset 0 -12px 10px -6px rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 8px 15px rgb(0 0 0 / 0.1);
+  --selection: rgb(240 240 234 / 0.085);
+  --elev-card: 0 0 0 0.5px rgb(240 240 234 / 0.07);
+  --elev-float: 0 0 0 0.5px rgb(240 240 234 / 0.1), 0 18px 48px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -126,9 +147,12 @@
   --color-chart-7: var(--chart-7);
   --color-chart-8: var(--chart-8);
   --color-glass: var(--glass);
+  --color-glass-control: var(--glass-control);
+  --color-selection: var(--selection);
   --color-glass-border: var(--glass-border);
   --shadow-card: var(--elev-card);
   --shadow-float: var(--elev-float);
+  --shadow-glass: var(--glass-edge), var(--glass-shadow);
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue",
     sans-serif;
@@ -145,7 +169,11 @@
     letter-spacing: -0.006em;
   }
 
-  h1,
+  /* SF Pro opens up again at large-title sizes; smaller headings tighten. */
+  h1 {
+    letter-spacing: 0.012em;
+  }
+
   h2,
   h3 {
     letter-spacing: -0.02em;
@@ -156,12 +184,14 @@
   }
 }
 
-/* Translucent material for navigation chrome (sidebar, tab bar). Falls back to an opaque surface
-   when the browser lacks backdrop-filter or the user asks for less transparency. */
+/* Liquid Glass for navigation chrome (sidebar, tab bar, toolbar, menus): blur and saturation plus the
+   glass edge (keyline outside, specular rim inside). Content stays on solid surfaces. Falls back to an
+   opaque surface when the browser lacks backdrop-filter or the user asks for less transparency. */
 @utility glass {
   background-color: var(--glass);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: var(--surface);
@@ -171,5 +201,55 @@
     background-color: var(--surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+}
+
+/* Thinner glass for small floating controls (tab bar, toolbar capsules, round buttons). */
+@utility glass-control {
+  background-color: var(--glass-control);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--surface);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Segmented control (macOS large size): capsule track, selected segment in the accent. Works for
+   toggle buttons (aria-pressed) and Radix tabs (data-state). */
+@utility segmented {
+  display: inline-flex;
+  height: 2.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 2px;
+}
+
+@utility segment {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding-inline: 0.875rem;
+  font-size: 13px;
+  font-weight: 510;
+  color: var(--text);
+  transition: background-color 150ms;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  &[aria-pressed="true"],
+  &[data-state="active"] {
+    background-color: var(--primary);
+    color: var(--on-primary);
   }
 }

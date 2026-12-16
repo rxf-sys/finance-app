@@ -276,7 +276,7 @@ export function RulesTab() {
           </CardDescription>
         </Card>
       ) : (
-        <ul className="divide-y divide-border rounded-2xl bg-surface shadow-card">
+        <ul className="divide-y divide-border rounded-3xl bg-surface shadow-card">
           {rules.map((rule) => {
             const category = index.get(rule.category_id);
             const parent = category?.parent_id ? index.get(category.parent_id) : undefined;

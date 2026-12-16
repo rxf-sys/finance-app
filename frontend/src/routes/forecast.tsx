@@ -21,7 +21,6 @@ import { monthLabel } from "@/lib/dates";
 import { assumptionLines, FORECAST_PERIODS, type ForecastMonths, summarize } from "@/lib/forecast";
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
 
 const euro = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
 
@@ -37,7 +36,7 @@ function PeriodSwitch({
   onChange: (m: ForecastMonths) => void;
 }) {
   return (
-    <fieldset className="flex gap-1 rounded-lg bg-surface-muted p-1">
+    <fieldset className="segmented">
       <legend className="sr-only">Zeitraum</legend>
       {FORECAST_PERIODS.map((period) => (
         <button
@@ -45,10 +44,7 @@ function PeriodSwitch({
           type="button"
           aria-pressed={period.months === months}
           onClick={() => onChange(period.months)}
-          className={cn(
-            "rounded-md px-3 py-1.5 text-sm",
-            period.months === months ? "bg-surface font-medium shadow-sm" : "text-text-muted hover:text-text",
-          )}
+          className="segment"
         >
           {period.label}
         </button>
@@ -223,7 +219,7 @@ export function ForecastPage({ months }: { months: ForecastMonths }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-bold md:text-[34px]">Prognose</h1>
+        <h1 className="text-[34px] leading-[41px] font-bold">Prognose</h1>
         <PeriodSwitch
           months={months}
           onChange={(next) => void navigate({ to: "/forecast", search: { months: next } })}
