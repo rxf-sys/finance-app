@@ -8,7 +8,9 @@ COPY . .
 RUN pnpm build
 
 FROM caddy:2.11.9-alpine
-RUN adduser -D -H -u 10002 web && chown -R web /data /config
+# apk upgrade pulls security fixes that are newer than the caddy base layer.
+RUN apk upgrade --no-cache \
+    && adduser -D -H -u 10002 web && chown -R web /data /config
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
 USER web
