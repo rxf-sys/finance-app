@@ -110,27 +110,14 @@ die App läuft normal weiter (CSV-Import bleibt).
    chmod 644 secrets/fa_enablebanking_private_key
    ```
 
-   Die Application ID kommt in `.env`: `FA_ENABLEBANKING_APP_ID=<application-id>`.
-4. In `compose.yaml` ergänzen (api und worker brauchen beides, beide haben bereits Zugang zum `edge`-Netz):
+4. In `.env` eintragen und mit `docker compose up -d` übernehmen:
 
-   ```yaml
-   x-app-env: &app-env
-     # ... bestehende Einträge ...
-     FA_ENABLEBANKING_APP_ID: ${FA_ENABLEBANKING_APP_ID:-}
-
-   x-app-secrets: &app-secrets
-     - fa_db_password
-     - fa_encryption_key
-     - fa_enablebanking_private_key
-
-   secrets:
-     fa_enablebanking_private_key:
-       file: ./secrets/fa_enablebanking_private_key
+   ```sh
+   FA_ENABLEBANKING_APP_ID=<application-id>
+   FA_ENABLEBANKING_KEY_FILE=./secrets/fa_enablebanking_private_key
    ```
 
-   Danach `docker compose up -d`. Weitere Einstellungen (optional): `FA_ENABLEBANKING_API_BASE`
-   (Standard `https://api.enablebanking.com`). Statt der Secret-Datei geht auch `FA_ENABLEBANKING_PRIVATE_KEY`
-   mit dem PEM-Inhalt, das ist für Produktion aber nicht empfohlen.
+   Fehlt einer der beiden Werte, bleibt der Bankabruf ausgeschaltet.
 5. **Eingeschränkter Modus (restricted mode):** Eine nicht vertraglich aktivierte Anwendung darf nur Konten
    abrufen, die im Control Panel mit der Anwendung *verknüpft* wurden („Activate by linking accounts“).
    Jedes Konto, das du in der App verbinden willst, musst du daher zuerst dort verknüpfen und beim Bank
@@ -159,27 +146,15 @@ Die Benachrichtigungen in der App funktionieren unverändert.
    chmod 644 secrets/fa_vapid_private_key
    ```
 
-2. In `compose.yaml` ergänzen (api und worker brauchen das Secret; die api liefert den öffentlichen Schlüssel an
-   die Browser, der worker versendet die Nachrichten):
+2. In `.env` eintragen und mit `docker compose up -d` übernehmen:
 
-   ```yaml
-   x-app-env: &app-env
-     # ... bestehende Einträge ...
-     FA_VAPID_SUBJECT: ${FA_VAPID_SUBJECT:-}   # optional
-
-   x-app-secrets: &app-secrets
-     - fa_db_password
-     - fa_encryption_key
-     - fa_vapid_private_key
-
-   secrets:
-     fa_vapid_private_key:
-       file: ./secrets/fa_vapid_private_key
+   ```sh
+   FA_VAPID_KEY_FILE=./secrets/fa_vapid_private_key
+   FA_VAPID_SUBJECT=mailto:du@example.com   # optional
    ```
 
-   `FA_VAPID_SUBJECT` ist die Kontaktadresse für die Push-Dienste der Browser (`mailto:du@example.com` oder
-   `https://...`). Ohne Angabe gilt `FA_PUBLIC_ORIGIN`, sofern es mit `https://` beginnt. Danach
-   `docker compose up -d`.
+   `FA_VAPID_SUBJECT` ist die Kontaktadresse für die Push-Dienste der Browser (`mailto:...` oder `https://...`).
+   Ohne Angabe gilt `FA_PUBLIC_ORIGIN`, sofern es mit `https://` beginnt.
 3. In der App unter *Sicherheit* bei *Push-Benachrichtigungen* den Schalter *Auf diesem Gerät* einschalten und die
    Berechtigung des Browsers erteilen. Jedes Gerät und jeder Browser schaltet sich selbst ein.
 4. Prüfen: *Test senden* drücken. Es erscheint „Testbenachrichtigung“ auf dem Gerät. Bleibt sie aus, meldet die

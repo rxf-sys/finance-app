@@ -20,5 +20,4 @@ Sparkasse CAMT, N26) with dedupe, rules, transfer pairing and contract matching.
 ## Consequences
 
 - Without Enable Banking credentials the app works with CSV import only.
-- Setting up the provider currently needs manual changes in `compose.yaml`
-  (see [deployment.md](../deployment.md)); a guided setup is on the roadmap.
+- Setting up the provider takes a key file and two lines in `.env` (see [deployment.md](../deployment.md)).
