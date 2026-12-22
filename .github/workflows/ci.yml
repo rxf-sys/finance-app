@@ -5,6 +5,10 @@ on:
     branches: [main]
     tags: ["v*.*.*"]
   pull_request:
+  # Mondays: find new vulnerabilities and publish images with current security fixes without a push.
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -78,6 +82,8 @@ jobs:
       contents: read
       packages: write
     strategy:
+      # A push must not publish some images of a commit and not others. All other runs show every finding.
+      fail-fast: ${{ github.event_name == 'push' }}
       matrix:
         include:
           - name: api
@@ -112,10 +118,14 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+      - id: today
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
           load: true
+          # Without this the cached layer would keep the package versions of the day it was built.
+          build-args: SECURITY_UPDATES=${{ steps.today.outputs.date }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.name }}

@@ -13,6 +13,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/uv
 
 # Pull Debian security fixes that are newer than the base image, so a rebuild picks
 # them up without waiting for an updated python:3.13-slim tag.
+# CI passes the date, so that this layer never comes from a cache that is older than a day.
+ARG SECURITY_UPDATES
 RUN apt-get update \
  && apt-get upgrade --yes --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
