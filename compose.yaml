@@ -20,10 +20,15 @@ x-app-env: &app-env
   FA_CF_ACCESS_TEAM_DOMAIN: ${FA_CF_ACCESS_TEAM_DOMAIN:?set FA_CF_ACCESS_TEAM_DOMAIN in .env}
   FA_CF_ACCESS_AUD: ${FA_CF_ACCESS_AUD:?set FA_CF_ACCESS_AUD in .env}
   FA_TRUST_CF_CONNECTING_IP: "true"
+  # Optional features, off while these are unset (see docs/deployment.md).
+  FA_ENABLEBANKING_APP_ID: ${FA_ENABLEBANKING_APP_ID:-}
+  FA_VAPID_SUBJECT: ${FA_VAPID_SUBJECT:-}
 
 x-app-secrets: &app-secrets
   - fa_db_password
   - fa_encryption_key
+  - fa_enablebanking_private_key
+  - fa_vapid_private_key
 
 services:
   db:
@@ -118,6 +123,11 @@ secrets:
     file: ./secrets/fa_encryption_key
   restic_password:
     file: ./secrets/restic_password
+  # Optional features. Compose needs an existing file, and an empty one means "not configured".
+  fa_enablebanking_private_key:
+    file: ${FA_ENABLEBANKING_KEY_FILE:-./deploy/empty-secret}
+  fa_vapid_private_key:
+    file: ${FA_VAPID_KEY_FILE:-./deploy/empty-secret}
 
 volumes:
   pgdata:
