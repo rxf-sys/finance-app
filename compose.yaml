@@ -2,6 +2,13 @@
 # see docs/deployment.md.
 name: finance-app
 
+# Docker keeps container logs forever by default. At most 30 MB per service.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 x-app-env: &app-env
   FA_ENV: production
   FA_DB_HOST: db
@@ -22,6 +29,7 @@ services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: finance
       POSTGRES_USER: finance
@@ -40,6 +48,7 @@ services:
     image: ghcr.io/rxf-sys/finance-app-api:${APP_VERSION:?set APP_VERSION in .env}
     build: ./backend
     restart: unless-stopped
+    logging: *logging
     environment: *app-env
     secrets: *app-secrets
     depends_on:
@@ -50,6 +59,7 @@ services:
   worker:
     image: ghcr.io/rxf-sys/finance-app-api:${APP_VERSION:?set APP_VERSION in .env}
     restart: unless-stopped
+    logging: *logging
     command: ["procrastinate", "--app=app.worker.app", "worker"]
     environment: *app-env
     secrets: *app-secrets
@@ -65,6 +75,7 @@ services:
     image: ghcr.io/rxf-sys/finance-app-web:${APP_VERSION:?set APP_VERSION in .env}
     build: ./frontend
     restart: unless-stopped
+    logging: *logging
     depends_on:
       api: { condition: service_healthy }
     networks: [edge]
@@ -72,6 +83,7 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:2026.10.7
     restart: unless-stopped
+    logging: *logging
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
@@ -83,6 +95,7 @@ services:
     image: ghcr.io/rxf-sys/finance-app-backup:${APP_VERSION:?set APP_VERSION in .env}
     build: ./deploy/backup
     restart: unless-stopped
+    logging: *logging
     environment:
       PGHOST: db
       PGUSER: finance
