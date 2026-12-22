@@ -1,9 +1,14 @@
+import asyncio
+import time
 import uuid
+from collections.abc import Iterator
 from datetime import date, timedelta
 
+import procrastinate
 import pytest
+from procrastinate.jobs import Job
 from pydantic import SecretStr
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app import push, worker
@@ -20,7 +25,14 @@ from app.models import (
 )
 from app.models.base import utcnow
 from app.security.webpush import VapidKey
-from app.worker import app, cleanup_expired, dispatch_push, generate_notifications_daily
+from app.worker import (
+    JOB_RETENTION,
+    app,
+    cleanup_expired,
+    dispatch_push,
+    generate_notifications_daily,
+    remove_old_jobs,
+)
 from tests.conftest import UserFactory
 from tests.test_push import FakePushService, Receiver
 
@@ -136,3 +148,92 @@ def test_push_task_is_periodic_every_two_minutes() -> None:
     ]
     assert crons == ["*/2 * * * *"]
     assert dispatch_push.queueing_lock == "dispatch_push"
+
+
+@pytest.fixture
+def job_table(db: Session) -> Iterator[Session]:
+    """The queue tables are not part of the general cleanup in conftest."""
+    db.execute(text("TRUNCATE procrastinate_jobs CASCADE"))
+    db.commit()
+    yield db
+    db.rollback()
+    db.execute(text("TRUNCATE procrastinate_jobs CASCADE"))
+    db.commit()
+
+
+def _job(db: Session, name: str, status: str, age: timedelta) -> None:
+    """A job that reached `status` the way a worker does it, with its last event `age` ago."""
+    job_id = db.scalar(
+        text("INSERT INTO procrastinate_jobs (queue_name, task_name) VALUES ('default', :name) RETURNING id"),
+        {"name": name},
+    )
+    # Triggers write an event per status change; a job only counts as old once all its events are.
+    steps = {"todo": [], "doing": ["doing"], "cancelled": ["cancelled"]}.get(status, ["doing", status])
+    for step in steps:
+        db.execute(
+            text(
+                "UPDATE procrastinate_jobs SET status = CAST(:status AS procrastinate_job_status) "
+                "WHERE id = :id"
+            ),
+            {"status": step, "id": job_id},
+        )
+    db.execute(
+        text("UPDATE procrastinate_events SET at = :at WHERE job_id = :id"),
+        {"at": utcnow() - age, "id": job_id},
+    )
+
+
+def _run_remove_old_jobs() -> None:
+    async def run() -> None:
+        connector = procrastinate.PsycopgConnector(conninfo=get_settings().psycopg_conninfo)
+        with app.replace_connector(connector):
+            async with app.open_async():
+                context = procrastinate.JobContext(
+                    app=app,
+                    job=Job(
+                        id=1, queue="default", lock=None, queueing_lock=None, task_name=remove_old_jobs.name
+                    ),
+                    start_timestamp=time.time(),
+                    abort_reason=lambda: None,
+                )
+                await remove_old_jobs.func(context, timestamp=0)
+
+    asyncio.run(run())
+
+
+def test_remove_old_jobs_deletes_only_old_finished_jobs(job_table: Session) -> None:
+    old, recent = JOB_RETENTION + timedelta(hours=1), JOB_RETENTION - timedelta(hours=1)
+    for status in ("succeeded", "failed", "cancelled", "aborted", "todo", "doing"):
+        _job(job_table, f"old_{status}", status, old)
+        _job(job_table, f"recent_{status}", status, recent)
+    job_table.commit()
+
+    _run_remove_old_jobs()
+
+    remaining = set(job_table.scalars(text("SELECT task_name FROM procrastinate_jobs")))
+    assert remaining == {
+        "old_todo",
+        "old_doing",
+        "recent_succeeded",
+        "recent_failed",
+        "recent_cancelled",
+        "recent_aborted",
+        "recent_todo",
+        "recent_doing",
+    }
+    # Events of deleted jobs go with them, otherwise that table would keep growing.
+    with_events = set(
+        job_table.scalars(
+            text(
+                "SELECT j.task_name FROM procrastinate_events e "
+                "LEFT JOIN procrastinate_jobs j ON j.id = e.job_id"
+            )
+        )
+    )
+    assert with_events == remaining
+
+
+def test_remove_old_jobs_is_scheduled_daily() -> None:
+    crons = [p.cron for p in app.periodic_registry.periodic_tasks.values() if p.task is remove_old_jobs]
+    assert crons == ["47 3 * * *"]
+    assert remove_old_jobs.queueing_lock == "remove_old_jobs"

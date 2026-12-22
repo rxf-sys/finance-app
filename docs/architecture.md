@@ -69,6 +69,7 @@ flowchart TB
 | hourly at :23 | sync bank connections whose last sync is older than 6 h |
 | every 2 minutes | dispatch Web Push for new notifications (outbox `push_handled_at`) |
 | daily 03:17 UTC | remove expired sessions and challenges |
+| daily 03:47 UTC | remove finished jobs older than 14 days |
 | daily 03:30 Europe/Berlin | detect recurring payments as contract suggestions |
 | daily 06:05 Europe/Berlin | create notifications: cancellation deadlines, price changes, budget warnings, expiring bank consent, failed syncs |
 

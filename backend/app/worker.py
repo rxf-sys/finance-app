@@ -23,6 +23,8 @@ app = procrastinate.App(connector=procrastinate.PsycopgConnector(conninfo=get_se
 
 # Keep expired invites a while so the owner can still see they lapsed.
 INVITE_RETENTION = timedelta(days=30)
+# Finished jobs stay visible for a while to look into problems. The push dispatcher alone adds 720 a day.
+JOB_RETENTION = timedelta(days=14)
 
 
 @app.periodic(cron="17 3 * * *")
@@ -40,6 +42,18 @@ def cleanup_expired(timestamp: int) -> None:
         )
         db.execute(delete(AuthChallenge).where(AuthChallenge.expires_at <= now))
         db.execute(delete(Invite).where(Invite.expires_at <= now - INVITE_RETENTION))
+
+
+@app.periodic(cron="47 3 * * *")
+@app.task(queueing_lock="remove_old_jobs", pass_context=True)
+async def remove_old_jobs(context: procrastinate.JobContext, timestamp: int) -> None:
+    """Delete finished jobs and their events once a day; waiting and running jobs stay."""
+    await context.app.job_manager.delete_old_jobs(
+        nb_hours=int(JOB_RETENTION.total_seconds() // 3600),
+        include_failed=True,
+        include_cancelled=True,
+        include_aborted=True,
+    )
 
 
 @app.periodic(cron="30 3 * * *", tzinfo="Europe/Berlin")
