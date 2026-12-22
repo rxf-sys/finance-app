@@ -1,6 +1,6 @@
 # Architecture: Orynthia Finance
 
-Status: 25.11.2026. Decisions behind this structure: [docs/adr/](adr/). Deployment steps:
+Status: 22.12.2026. Decisions behind this structure: [docs/adr/](adr/). Deployment steps:
 [deployment.md](deployment.md). Design tokens and contrast: [design.md](design.md).
 
 ## Context

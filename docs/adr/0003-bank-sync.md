@@ -5,7 +5,7 @@
 ## Context
 
 PSD2 access needs a licensed provider. CSV import already existed (presets for DKB, ING,
-Sparkasse CAMT, N26) with dedupe, rules, transfer pairing and contract matching.
+Sparkasse CAMT, N26, Commerzbank) with dedupe, rules, transfer pairing and contract matching.
 
 ## Decision
 

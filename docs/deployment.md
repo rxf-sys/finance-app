@@ -1,12 +1,24 @@
 # Deployment auf Proxmox mit Cloudflare Tunnel
 
-Ziel: Die App läuft als Docker-Compose-Stack in einer Debian-13-VM und ist unter
-`https://finanzen.rxf-sys.de` erreichbar (Annahme, anpassbar). Am Router wird kein Port geöffnet.
+Ziel: Die App läuft als Docker-Compose-Stack unter Debian 13 auf dem eigenen Server und ist über einen Cloudflare
+Tunnel erreichbar. Am Router wird kein Port geöffnet. `finanzen.example.org` steht überall für den eigenen Hostnamen.
 
-## 1. VM anlegen
+Weicht die eigene Installation vom Standard ab, gehören die Änderungen in `compose.override.yaml` neben
+`compose.yaml`. Compose liest beide Dateien, Git ignoriert die zweite, und Updates bleiben konfliktfrei.
 
-- Debian 13 (netinst), 2 vCPU, 4 GB RAM, 32 GB Disk; Disk auf verschlüsseltem Storage oder mit LUKS.
-- QEMU Guest Agent aktivieren, feste IP im LAN.
+## 1. VM oder Container anlegen
+
+**Empfohlen: VM.** Debian 13 (netinst), 2 vCPU, 4 GB RAM, 32 GB Disk; QEMU Guest Agent aktivieren. Proxmox selbst
+rät für Docker zur VM, weil sie stärker vom Host getrennt ist.
+
+**Sparsamer: LXC-Container.** Debian 13, unprivilegiert, unter *Options* → *Features* `nesting` und `keyctl`
+einschalten, sonst startet Docker nicht. Mindestens 1 GB RAM und 16 GB Disk, weil bei einem Update alte und neue
+Images gleichzeitig auf der Disk liegen.
+
+Für beide:
+
+- Unter *Options* „Start at boot“ einschalten. Die Dienste selbst starten danach mit Docker (`restart: unless-stopped`).
+- Disk auf verschlüsseltem Storage (bei einer VM auch LUKS möglich), feste IP im LAN.
 - Eigener Benutzer, SSH nur mit Key, `unattended-upgrades` aktivieren.
 - Docker Engine und Compose-Plugin aus dem offiziellen Docker-Repository installieren.
 
@@ -15,7 +27,7 @@ Ziel: Die App läuft als Docker-Compose-Stack in einer Debian-13-VM und ist unte
 Access muss stehen, bevor der Tunnel den Hostnamen veröffentlicht, sonst ist die App kurz offen.
 
 1. Zero Trust → Access → Applications → *Add an application* → *Self-hosted*.
-2. Hostname: `finanzen.rxf-sys.de`. Session Duration z. B. 24 h.
+2. Hostname: `finanzen.example.org`. Session Duration z. B. 24 h.
 3. Policy *Allow*: Include → Emails → die E-Mail-Adressen aller Haushaltsmitglieder.
 4. Login-Methode: One-time PIN oder ein vorhandener Identity Provider.
 5. Nach dem Speichern unter *Additional settings* den **Application Audience (AUD) Tag** kopieren.
@@ -25,13 +37,31 @@ Access muss stehen, bevor der Tunnel den Hostnamen veröffentlicht, sonst ist di
 
 1. Zero Trust → Networks → Tunnels → *Create a tunnel* → Typ *Cloudflared*.
 2. Den Token aus dem angezeigten Docker-Befehl kopieren (nur den Teil nach `--token`).
-3. *Public Hostname*: `finanzen.rxf-sys.de` → Service `http://web:8080`.
+3. *Public Hostname*: `finanzen.example.org` → Service `http://web:8080`.
+
+**Der Tunnel läuft schon auf einem anderen Gerät?** Dann keinen neuen anlegen, sondern:
+
+1. `compose.override.yaml` neben `compose.yaml` anlegen. Damit ist die App im LAN auf Port 80 erreichbar, und
+   `cloudflared` startet hier nicht:
+
+   ```yaml
+   services:
+     web:
+       ports: ["80:8080"]
+     cloudflared:
+       profiles: ["disabled"]
+   ```
+
+2. In `.env` `TUNNEL_TOKEN=unused` setzen. Compose verlangt einen Wert, auch wenn der Dienst nicht startet.
+3. Im vorhandenen Tunnel den *Public Hostname* `finanzen.example.org` → `http://<IP der App>:80` eintragen.
+4. Port 80 in der Proxmox-Firewall nur für das Gerät mit dem Tunnel freigeben. `ufw` hilft hier nicht, denn von
+   Docker veröffentlichte Ports umgehen es. Die Strecke vom Tunnel zur App ist unverschlüsselt.
 
 ## 4. Stack einrichten
 
 ```sh
-git clone git@github.com:rxf-sys/finance-app.git && cd finance-app
-cp .env.example .env            # Werte aus Schritt 2 und 3 eintragen
+git clone https://github.com/rxf-sys/finance-app.git && cd finance-app
+cp .env.example .env            # Werte eintragen, siehe Tabelle
 
 # Secrets: Ordner nur für deinen Benutzer, Dateien lesbar für die Container-Benutzer
 chmod 700 secrets
@@ -40,6 +70,17 @@ openssl rand -base64 32 > secrets/fa_encryption_key
 openssl rand -base64 32 > secrets/restic_password
 chmod 644 secrets/fa_db_password secrets/fa_encryption_key secrets/restic_password
 ```
+
+Diese Werte müssen in `.env` stehen, sonst bricht `docker compose` mit einem Hinweis auf den fehlenden Wert ab:
+
+| Variable | Wert |
+|---|---|
+| `APP_VERSION` | Version der Images, siehe *Updates* |
+| `FA_PUBLIC_ORIGIN` | `https://finanzen.example.org` |
+| `FA_WEBAUTHN_RP_ID` | `finanzen.example.org` (nur der Hostname) |
+| `FA_CF_ACCESS_TEAM_DOMAIN` | Team-Domain aus Schritt 2 |
+| `FA_CF_ACCESS_AUD` | AUD-Tag aus Schritt 2 |
+| `TUNNEL_TOKEN` | Token aus Schritt 3 |
 
 `fa_encryption_key` und `restic_password` zusätzlich offline sichern (Passwortmanager). Ohne den
 Schlüssel lassen sich TOTP-Geheimnisse nicht mehr entschlüsseln, ohne das restic-Passwort keine Backups lesen.
@@ -53,10 +94,13 @@ docker compose up -d
 docker compose exec api python -m app.cli create-owner --email <deine-mail> --name "Robin" --household "Zuhause"
 ```
 
+Der letzte Befehl fragt nach dem Passwort für den App-Login.
+
 ## 5. Prüfen
 
-- `https://finanzen.rxf-sys.de` zeigt zuerst die Cloudflare-Anmeldung, danach den App-Login.
-- `docker compose ps`: alle Dienste `healthy`.
+- `https://finanzen.example.org` zeigt zuerst die Cloudflare-Anmeldung, danach den App-Login.
+- `docker compose ps`: `db`, `api`, `worker` und `web` sind `healthy`; `backup` und `cloudflared` haben keinen
+  Healthcheck und stehen auf `Up`.
 - Nach dem ersten Login unter *Sicherheit* einen Passkey anlegen.
 - Haushaltsmitglieder unter *Haushalt* einladen; ihre E-Mail muss auch in der Access-Policy stehen.
 
@@ -91,7 +135,8 @@ Auf einer neuen VM zuerst `secrets/` mit denselben Werten anlegen (vor allem `fa
 `restic_password` aus dem Passwortmanager, siehe Schritt 4), `BACKUP_DIR` auf das alte Repository zeigen
 lassen und nur `db` und `backup` starten (`docker compose up -d db backup`), dann wie oben fortfahren.
 
-Zusätzlich einen Proxmox-Backup-Job für die ganze VM anlegen.
+`BACKUP_DIR` sollte auf ein anderes Gerät zeigen als die Datenbank, sonst sind bei einem Defekt beide weg. Zusätzlich
+einen Proxmox-Backup-Job für die ganze VM oder den Container anlegen.
 
 ## Bankabruf mit Enable Banking einrichten
 
@@ -102,7 +147,7 @@ die App läuft normal weiter (CSV-Import bleibt).
    (Umgebung *Production*). Den privaten Schlüssel im Browser erzeugen lassen und als PEM herunterladen;
    die angezeigte *Application ID* notieren.
 2. **Redirect-URL** der Anwendung eintragen, exakt (HTTPS, siehe `FA_PUBLIC_ORIGIN`):
-   `https://finanzen.rxf-sys.de/api/bank-connections/callback`
+   `https://finanzen.example.org/api/bank-connections/callback`
 3. Schlüssel als Secret ablegen (die Datei nicht committen, `secrets/` ist ignoriert):
 
    ```sh
@@ -180,10 +225,15 @@ der Schalter wieder eingeschaltet werden. Die Abos anderer Geräte bleiben beste
 
 ## Updates
 
-Releases sind Git-Tags `vX.Y.Z`; die CI baut dafür Images mit den Tags `X.Y.Z` und `X.Y`. In `.env` steht
-die Version, die laufen soll (`APP_VERSION=1.0.0`).
+In `.env` steht als `APP_VERSION` der Stand, der laufen soll:
+
+- **Release:** `APP_VERSION=1.0.0`. Releases sind Git-Tags `vX.Y.Z`; die CI baut dafür Images mit den Tags `X.Y.Z`
+  und `X.Y`. Das geht erst, sobald es das Tag gibt.
+- **Stand von `main`:** der volle Commit-Hash (`git rev-parse origin/main`). Die CI veröffentlicht ihn, sobald der Lauf
+  für diesen Commit grün ist. `latest` funktioniert auch, lässt aber keinen gezielten Rollback zu.
 
 ```sh
+docker compose exec backup backup.sh          # Backup vor dem Update
 git pull
 # APP_VERSION in .env auf die neue Version setzen
 docker compose pull && docker compose up -d   # Migrationen laufen beim Start des api-Dienstes
@@ -191,8 +241,10 @@ docker compose pull && docker compose up -d   # Migrationen laufen beim Start de
 
 **Rollback:** `APP_VERSION` auf die vorige Version zurücksetzen und `docker compose up -d`. Hat die neue
 Version Migrationen mitgebracht, vorher das Backup von vor dem Update einspielen (siehe *Backups*), weil
-die alte Version das neue Schema nicht kennt. Vor einem Update daher ein Backup auslösen:
-`docker compose exec backup backup.sh`.
+die alte Version das neue Schema nicht kennt.
+
+Alte Images belegen weiter Platz. `docker image prune -a` löscht alle, die gerade kein Container nutzt, auch die
+der vorigen Version; ein Rollback lädt sie neu.
 
 **Neue Version veröffentlichen:** `version` in `backend/pyproject.toml` und `frontend/package.json`
 anheben (`cd backend && uv lock`), mergen, dann auf `main` taggen: `git tag v1.0.1 && git push origin v1.0.1`.

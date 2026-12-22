@@ -5,6 +5,7 @@
 secrets/*
 !secrets/.gitkeep
 backups/
+compose.override.yaml
 
 # Python
 .venv/
