@@ -4,6 +4,7 @@ import uuid
 from collections.abc import Iterator
 from datetime import date, timedelta
 
+import httpx
 import procrastinate
 import pytest
 from procrastinate.jobs import Job
@@ -31,6 +32,7 @@ from app.worker import (
     cleanup_expired,
     dispatch_push,
     generate_notifications_daily,
+    ping_monitor,
     remove_old_jobs,
 )
 from tests.conftest import UserFactory
@@ -237,3 +239,53 @@ def test_remove_old_jobs_is_scheduled_daily() -> None:
     crons = [p.cron for p in app.periodic_registry.periodic_tasks.values() if p.task is remove_old_jobs]
     assert crons == ["47 3 * * *"]
     assert remove_old_jobs.queueing_lock == "remove_old_jobs"
+
+
+PING_URL = "https://monitor.example/ping/secret-token"
+
+
+def _monitor(monkeypatch: pytest.MonkeyPatch, url: str | None, status: int = 200) -> list[str]:
+    """Point the worker at a fake monitoring service; returns the URLs it receives."""
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        return httpx.Response(status)
+
+    settings = get_settings().model_copy(update={"worker_ping_url": url})
+    monkeypatch.setattr(worker, "get_settings", lambda: settings)
+    monkeypatch.setattr(worker, "build_client", lambda: push.build_client(httpx.MockTransport(handler)))
+    return calls
+
+
+def test_ping_monitor_calls_the_configured_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _monitor(monkeypatch, PING_URL)
+    ping_monitor(timestamp=0)
+    assert calls == [PING_URL]
+
+
+@pytest.mark.parametrize("url", [None, ""])
+def test_ping_monitor_does_nothing_without_a_url(monkeypatch: pytest.MonkeyPatch, url: str | None) -> None:
+    calls = _monitor(monkeypatch, url)
+    ping_monitor(timestamp=0)
+    assert calls == []
+
+
+def test_failed_ping_is_logged_without_the_url(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    calls = _monitor(monkeypatch, PING_URL, status=503)
+    ping_monitor(timestamp=0)
+    assert calls == [PING_URL]
+    assert "monitoring ping failed" in caplog.text
+    assert "secret-token" not in caplog.text
+
+
+def test_ping_monitor_runs_every_five_minutes() -> None:
+    crons = [p.cron for p in app.periodic_registry.periodic_tasks.values() if p.task is ping_monitor]
+    assert crons == ["*/5 * * * *"]
+
+
+def test_ping_url_must_be_http() -> None:
+    with pytest.raises(ValueError, match="FA_WORKER_PING_URL"):
+        Settings(worker_ping_url="monitor.example/ping")

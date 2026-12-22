@@ -62,15 +62,15 @@ docker compose exec api python -m app.cli create-owner --email <deine-mail> --na
 
 ## Backups
 
-Der `backup`-Dienst sichert täglich um 02:30 (`BACKUP_SCHEDULE`) per `pg_dump` in ein restic-Repository
+Der `backup`-Dienst sichert täglich um 02:30 UTC (`BACKUP_SCHEDULE`) per `pg_dump` in ein restic-Repository
 unter `BACKUP_DIR` (Standard `./backups`). Für ein NAS den Share auf der VM mounten und `BACKUP_DIR`
 darauf zeigen lassen. Aufbewahrung: 7 täglich, 4 wöchentlich, 12 monatlich.
 
 Nach jedem Lauf prüft `restic check` die Struktur des Repositorys.
 
-**Wiederherstellung testen (einmal pro Quartal):** spielt einen Snapshot in eine Wegwerf-Datenbank
-`finance_restore_check` neben der echten ein, prüft Migrationsstand und Anzahl der Benutzer und löscht sie
-wieder. Die laufende Datenbank bleibt unberührt.
+**Wiederherstellung testen:** läuft automatisch sonntags um 04:00 UTC (`RESTORE_CHECK_SCHEDULE`). Der Test spielt
+den neuesten Snapshot in eine Wegwerf-Datenbank `finance_restore_check` neben der echten ein, prüft Migrationsstand
+und Anzahl der Benutzer und löscht sie wieder. Die laufende Datenbank bleibt unberührt. Von Hand:
 
 ```sh
 docker compose exec backup restic snapshots
@@ -92,6 +92,33 @@ Auf einer neuen VM zuerst `secrets/` mit denselben Werten anlegen (vor allem `fa
 lassen und nur `db` und `backup` starten (`docker compose up -d db backup`), dann wie oben fortfahren.
 
 Zusätzlich einen Proxmox-Backup-Job für die ganze VM anlegen.
+
+## Alarme einrichten
+
+Optional, aber vor echten Daten empfohlen: Ohne diese Einrichtung bleibt ein ausgefallenes Backup unbemerkt.
+
+Backup, Wiederherstellungstest und Worker rufen nach jedem Erfolg eine eigene Adresse auf. Ein Überwachungsdienst
+meldet sich, wenn die Aufrufe ausbleiben. So fällt auch auf, wenn der ganze Server steht. Geeignet ist jeder Dienst,
+der solche Aufrufe per GET annimmt, zum Beispiel [healthchecks.io](https://healthchecks.io) oder ein Monitor vom Typ
+*Push* in [Uptime Kuma](https://github.com/louislam/uptime-kuma). Ein selbst betriebener Dienst sollte auf einem
+anderen Gerät laufen als die App.
+
+1. Im Dienst drei Überwachungen anlegen und dort den Meldeweg (E-Mail, Push, ...) einstellen:
+
+   | Überwachung | Erwarteter Abstand | Karenzzeit | Variable in `.env` |
+   |---|---|---|---|
+   | Worker | 5 Minuten | 15 Minuten | `FA_WORKER_PING_URL` |
+   | Backup | 1 Tag | 2 Stunden | `BACKUP_PING_URL` |
+   | Wiederherstellungstest | 7 Tage | 1 Tag | `RESTORE_CHECK_PING_URL` |
+
+2. Die drei Adressen in `.env` eintragen und mit `docker compose up -d` übernehmen. Die Adressen enthalten ein
+   Token und gehören nicht ins Repo.
+3. Prüfen:
+   - `docker compose exec backup backup.sh` und `docker compose exec backup restore-check.sh`: Beide Überwachungen
+     zeigen einen Eingang.
+   - `docker compose stop worker`: Nach etwa 20 Minuten kommt der Alarm. Danach `docker compose start worker`.
+
+Eine fehlgeschlagene Meldung steht als `monitoring ping failed` im Log und bricht weder Backup noch Worker ab.
 
 ## Bankabruf mit Enable Banking einrichten
 
@@ -203,6 +230,8 @@ Die CI bricht ab, wenn Tag und Version nicht übereinstimmen.
 - **403 „Cloudflare Access token missing“**: Aufruf ging am Tunnel vorbei, oder die Access-App fehlt.
 - **403 „token invalid“**: `FA_CF_ACCESS_AUD` oder `FA_CF_ACCESS_TEAM_DOMAIN` in `.env` prüfen.
 - **Passkey-Fehler**: `FA_WEBAUTHN_RP_ID` muss genau der Hostname sein, `FA_PUBLIC_ORIGIN` die volle URL.
+- **Backup meldet „repository is already locked“**: Ein abgebrochener Lauf hat eine Sperre hinterlassen. Läuft gerade
+  kein Backup, hilft `docker compose exec backup restic unlock`.
 - **TOTP-Gerät verloren**: `docker compose exec api python -m app.cli reset-totp --email <mail>`.
 - **Passwort vergessen oder Passkey verloren**: `docker compose exec api python -m app.cli reset-password --email <mail>`
   setzt ein neues Passwort, hebt eine Sperre auf und beendet alle Sitzungen. Mit `--remove-passkeys` werden
