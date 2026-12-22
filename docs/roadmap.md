@@ -17,9 +17,10 @@ One branch per package, in this order. A package is done when its criterion is m
 
 Notes:
 
-- **Package 2:** Caddy's main branch already uses newer versions of the affected libraries, but there is no
-  release with them yet. If none is out by 15.01.2027, build Caddy with updated modules instead of
-  extending the exceptions.
+- **Package 2:** a new finding in Caddy's Go version turned CI red before the deadline, and there is still no
+  Caddy release with the fixes. The web image therefore builds Caddy itself with updated modules
+  (`frontend/caddy`). Go back to the official image once it passes the scan. Until then, new findings in
+  Caddy are fixed there.
 - **Package 3 before 5:** the guide would otherwise describe manual steps that disappear right after.
 - **Package 4:** the current worker health check only tests the database connection, so a worker that no
   longer processes jobs still counts as healthy. The alert channel needs a decision first.
