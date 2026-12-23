@@ -2641,7 +2641,7 @@ export interface components {
          * NotificationKind
          * @enum {string}
          */
-        NotificationKind: "contract_notice" | "price_change" | "budget_warning" | "consent_expiry" | "sync_failed";
+        NotificationKind: "contract_notice" | "price_change" | "budget_warning" | "consent_expiry" | "sync_failed" | "large_booking";
         /** NotificationOut */
         NotificationOut: {
             /** Body */
