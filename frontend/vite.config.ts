@@ -78,5 +78,12 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    coverage: {
+      // Unit tests cover the logic in src/lib. Pages and components are not in scope here.
+      include: ["src/lib/**"],
+      reporter: ["text"],
+      // Floors a little below the current values, so that untested logic shows up. Not targets.
+      thresholds: { statements: 80, branches: 80, functions: 70, lines: 80 },
+    },
   },
 });

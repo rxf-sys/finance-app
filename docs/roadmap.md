@@ -55,7 +55,7 @@ In this order. No real bank data before step 3 is complete.
   holds nothing else: contracts, budgets, savings goals, notes, tags and depot positions are entered again
   by hand (contracts are detected from the bookings).
 - Alerts for unusually large bookings, loan accounts, investment tracking (depot), savings potential.
-- Coverage gate in CI.
+- Done: coverage gate in CI (backend as a whole, frontend logic in `src/lib`).
 - Browser tests for the main flows (new dev dependency, needs approval).
 
 ## Phase 5: Orynthia family

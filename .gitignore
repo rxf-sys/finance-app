@@ -12,6 +12,7 @@ compose.override.yaml
 __pycache__/
 .mypy_cache/
 .pytest_cache/
+.coverage
 .ruff_cache/
 
 # Node
