@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { ApiError, api, type LoginResponse, meQueryKey, unwrap } from "@/api/client";
+import { AppIcon } from "@/components/app-icon";
 import { FormField } from "@/components/form-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -86,10 +87,7 @@ export function LoginPage() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4">
       <div className="flex flex-col items-center gap-3">
-        <span
-          className="size-14 rounded-[16px] bg-gradient-to-br from-[#147b78] to-[#0e4d55] shadow-float"
-          aria-hidden
-        />
+        <AppIcon className="size-14 shadow-float" />
         <p className="text-lg font-semibold tracking-tight">Orynthia Finance</p>
       </div>
       <Card className="w-full max-w-sm p-6">
