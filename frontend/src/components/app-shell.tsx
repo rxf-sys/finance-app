@@ -26,6 +26,7 @@ import {
 import { useState } from "react";
 import { api, unwrap } from "@/api/client";
 import { meQuery } from "@/api/queries";
+import { AppIcon } from "@/components/app-icon";
 import { NotificationBell } from "@/components/notification-bell";
 import { Button } from "@/components/ui/button";
 import { ToastProvider } from "@/components/ui/toast";
@@ -146,10 +147,7 @@ export function AppShell() {
       <div className="flex min-h-dvh">
         <aside className="glass sticky top-2.5 m-2.5 mr-0 hidden h-[calc(100dvh-20px)] w-60 shrink-0 flex-col overflow-y-auto rounded-[18px] p-2.5 md:flex">
           <div className="flex items-center gap-2.5 px-2 pt-1.5">
-            <span
-              className="size-7 shrink-0 rounded-[8px] bg-gradient-to-br from-[#147b78] to-[#0e4d55]"
-              aria-hidden
-            />
+            <AppIcon className="size-7" />
             <p className="text-[15px] font-semibold">Orynthia Finance</p>
           </div>
           <nav className="mt-2 flex flex-col" aria-label="Hauptnavigation">

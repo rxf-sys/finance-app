@@ -1,6 +1,6 @@
 # Design: Orynthia Finance
 
-Status: 16.12.2026. Tokens live in `frontend/src/index.css` (light on `:root`, dark under
+Status: 23.12.2026. Tokens live in `frontend/src/index.css` (light on `:root`, dark under
 `prefers-color-scheme` and `[data-theme="dark"]`). The app belongs to the Orynthia family
 together with the planned Orynthia Everyday; both share rules, each has its own palette.
 
@@ -46,6 +46,18 @@ dependency):
 - Dialogs are bottom sheets on phones and centred sheets from `sm` up (radius 26 px).
 - The "Frei verfügbar" hero uses the gradient `#0e4d55` to `#147b78` with white text
   (9.50 to 5.08:1).
+
+## Logo
+
+"Rest": three quarters of a disc are spent, the coin in the free quarter is what remains (the
+"Frei verfügbar" idea). Disc `#f0f0ea` (8.30:1) and coin `#5fa69b` (3.35:1) on `#0e4d55`, the same in
+light and dark mode.
+
+- Master: `frontend/public/favicon.svg` on a 512 grid, corner radius 116. `components/app-icon.tsx`
+  repeats the drawing for the sidebar and the sign-in page; change both together.
+- The PNG icons in `frontend/public/` are rendered from the master: `pwa-*` with rounded corners and
+  transparency, `pwa-maskable-*` and `apple-touch-icon` full-bleed, because the system cuts the shape.
+  The mark stays inside the maskable safe zone (a circle of 80 % of the width).
 
 ## Rules
 
