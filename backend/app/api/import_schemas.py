@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.importing import CsvFormat
 from app.models import ImportStatus
@@ -104,3 +104,56 @@ class ProfileOut(BaseModel):
     name: str
     format: CsvFormat
     created_at: datetime
+
+
+# ---------------------------------------------------------------- Orynthia v1
+
+
+class V1AccountRef(BaseModel):
+    """An account as the export of Orynthia v1 names it."""
+
+    name: str
+    bank: str
+    iban: str
+
+
+class V1AnalyzeAccount(BaseModel):
+    source: V1AccountRef
+    rows: int
+    sum_cents: int
+    first_date: date
+    last_date: date
+    suggested_account_id: uuid.UUID | None
+
+
+class V1AnalyzeCategory(BaseModel):
+    name: str
+    rows: int
+    suggested_category_id: uuid.UUID | None
+
+
+class V1AnalyzeOut(BaseModel):
+    rows_total: int
+    errors_total: int
+    errors: list[RowErrorOut]
+    accounts: list[V1AnalyzeAccount]
+    categories: list[V1AnalyzeCategory]
+
+
+class V1AccountMapping(BaseModel):
+    source: V1AccountRef
+    account_id: uuid.UUID
+
+
+class V1CategoryMapping(BaseModel):
+    name: str
+    category_id: uuid.UUID
+
+
+class V1ImportRequest(AnalyzeRequest):
+    accounts: list[V1AccountMapping] = Field(
+        min_length=1, max_length=200, description="Accounts that are not listed are left out"
+    )
+    categories: list[V1CategoryMapping] = Field(
+        default_factory=list, max_length=1000, description="Bookings of other categories go through the rules"
+    )

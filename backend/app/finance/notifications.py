@@ -14,6 +14,7 @@ from app.deps import MemberContext
 from app.finance.access import account_audience
 from app.finance.budgets import EXCEEDED_PCT, WARNING_PCT, budget_status
 from app.finance.contracts import BERLIN, cancellation_deadline
+from app.finance.large_bookings import notify_large_bookings
 from app.finance.notify import deliver, format_eur
 from app.finance.reporting import month_key
 from app.models import (
@@ -21,6 +22,7 @@ from app.models import (
     BankConnectionStatus,
     Contract,
     ContractStatus,
+    Household,
     HouseholdMember,
     NotificationKind,
 )
@@ -38,7 +40,17 @@ def _threshold(days_left: int, thresholds: tuple[int, ...]) -> int | None:
 
 def generate_notifications(db: Session, today: date) -> int:
     """Create all due notifications for every household; return how many rows were created."""
-    return _contract_notices(db, today) + _budget_warnings(db, today) + _consent_expiry(db, today)
+    return (
+        _contract_notices(db, today)
+        + _budget_warnings(db, today)
+        + _consent_expiry(db, today)
+        + _large_bookings(db, today)
+    )
+
+
+def _large_bookings(db: Session, today: date) -> int:
+    households = db.scalars(select(Household.id).order_by(Household.id)).all()
+    return sum(notify_large_bookings(db, household_id, today) for household_id in households)
 
 
 def _contract_notices(db: Session, today: date) -> int:

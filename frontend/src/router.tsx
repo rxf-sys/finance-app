@@ -33,6 +33,9 @@ const ForecastPage = lazy(() => import("@/routes/forecast").then((m) => ({ defau
 const GoalsPage = lazy(() => import("@/routes/goals").then((m) => ({ default: m.GoalsPage })));
 const HouseholdPage = lazy(() => import("@/routes/household").then((m) => ({ default: m.HouseholdPage })));
 const ImportPage = lazy(() => import("@/routes/import").then((m) => ({ default: m.ImportPage })));
+const ImportOrynthiaPage = lazy(() =>
+  import("@/routes/import-orynthia").then((m) => ({ default: m.ImportOrynthiaPage })),
+);
 const MorePage = lazy(() => import("@/routes/more").then((m) => ({ default: m.MorePage })));
 const ReportsPage = lazy(() => import("@/routes/reports").then((m) => ({ default: m.ReportsPage })));
 const SavingsPage = lazy(() => import("@/routes/savings").then((m) => ({ default: m.SavingsPage })));
@@ -183,6 +186,11 @@ const importRoute = createRoute({
     return <ImportPage account={importRoute.useSearch().account} />;
   },
 });
+const importOrynthiaRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/import/orynthia",
+  component: ImportOrynthiaPage,
+});
 const moreRoute = createRoute({ getParentRoute: () => appRoute, path: "/more", component: MorePage });
 const householdRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -213,6 +221,7 @@ const routeTree = rootRoute.addChildren([
     bankRoute,
     categoriesRoute,
     importRoute,
+    importOrynthiaRoute,
     moreRoute,
     householdRoute,
     securityRoute,
