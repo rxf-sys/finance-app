@@ -11,7 +11,14 @@ import { AccountDialog } from "@/components/account-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { ACCOUNT_KIND_ICON, ACCOUNT_KIND_LABEL, formatIban, VISIBILITY_LABEL } from "@/lib/accounts";
+import {
+  ACCOUNT_KIND_ICON,
+  ACCOUNT_KIND_LABEL,
+  durationText,
+  formatIban,
+  formatRateInput,
+  VISIBILITY_LABEL,
+} from "@/lib/accounts";
 import { monthLabel, shortMonthLabel } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
@@ -163,6 +170,48 @@ function BalanceChart({ accountId, currency }: { accountId: string; currency: st
   );
 }
 
+function LoanCard({ account }: { account: Account }) {
+  const { interest_rate_bp: rate, installment_cents: installment, payoff, balance_cents: balance } = account;
+  return (
+    <Card>
+      <CardTitle>Tilgung</CardTitle>
+      {balance >= 0 ? (
+        <CardDescription>Dieser Kredit ist abbezahlt.</CardDescription>
+      ) : rate === null || installment === null ? (
+        <CardDescription>
+          Trage über „Bearbeiten“ Sollzins und Rate ein, dann siehst du hier, wann der Kredit abbezahlt ist.
+        </CardDescription>
+      ) : payoff === null ? (
+        <CardDescription>
+          Eine Rate von {formatMoney(installment)} deckt bei {formatRateInput(rate)} % nicht mehr als die
+          Zinsen, der Kredit wird damit nicht kleiner.
+        </CardDescription>
+      ) : (
+        <>
+          <dl className="mt-3 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-text-muted">Abbezahlt</dt>
+              <dd className="font-medium">{monthLabel(payoff.month)}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">Restlaufzeit</dt>
+              <dd className="font-medium">{durationText(payoff.months)}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">Noch fällige Zinsen</dt>
+              <dd className="font-medium tabular-nums">{formatMoney(payoff.interest_cents)}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-xs text-text-muted">
+            Schätzung mit {formatMoney(installment)} im Monat und {formatRateInput(rate)} % Sollzins, ohne
+            Sondertilgung. Den Stand hältst du über Buchungen auf diesem Konto aktuell.
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
 export function AccountDetailPage({ accountId }: { accountId: string }) {
   const { data: accounts } = useSuspenseQuery(accountsQuery);
   const navigate = useNavigate();
@@ -244,6 +293,8 @@ export function AccountDetailPage({ accountId }: { accountId: string }) {
           )}
         </div>
       </Card>
+
+      {account.kind === "loan" && <LoanCard account={account} />}
 
       <BalanceChart accountId={account.id} currency={account.currency} />
     </div>

@@ -13,6 +13,8 @@ from app.models import AccountKind, AccountVisibility, CategoryKind, CategorySou
 MAX_CENTS = 10**13  # 100 billion euros: far beyond any household, well inside bigint
 Cents = Annotated[int, Field(ge=-MAX_CENTS, le=MAX_CENTS)]
 AccountName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+InterestRate = Annotated[int, Field(ge=0, le=10_000, description="Loans only: yearly, 345 = 3.45 %")]
+Installment = Annotated[int, Field(gt=0, le=MAX_CENTS, description="Loans only: monthly payment")]
 CategoryName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 TagName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 IconName = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+$", max_length=40)]
@@ -34,6 +36,8 @@ class AccountCreate(BaseModel):
     visibility: AccountVisibility = AccountVisibility.SHARED
     iban: str | None = None
     opening_balance_cents: Cents = 0
+    interest_rate_bp: InterestRate | None = None
+    installment_cents: Installment | None = None
 
     _iban = field_validator("iban")(_optional_iban)
 
@@ -45,8 +49,16 @@ class AccountUpdate(BaseModel):
     iban: str | None = None  # explicit null clears it
     opening_balance_cents: Cents | None = None
     is_archived: bool | None = None
+    interest_rate_bp: InterestRate | None = None  # explicit null clears it
+    installment_cents: Installment | None = None  # explicit null clears it
 
     _iban = field_validator("iban")(_optional_iban)
+
+
+class LoanPayoff(BaseModel):
+    months: int
+    month: str = Field(description="Month of the last payment, YYYY-MM")
+    interest_cents: int = Field(description="Interest still to be paid")
 
 
 class AccountOut(BaseModel):
@@ -64,6 +76,11 @@ class AccountOut(BaseModel):
     transaction_count: int
     last_booking_date: date | None
     bank_linked: bool
+    interest_rate_bp: int | None
+    installment_cents: int | None
+    payoff: LoanPayoff | None = Field(
+        description="Estimate for a loan; null when a value is missing or the payment only covers interest"
+    )
 
 
 class BalancePoint(BaseModel):

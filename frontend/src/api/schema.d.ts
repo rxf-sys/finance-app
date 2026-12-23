@@ -1494,6 +1494,10 @@ export interface components {
         AccountCreate: {
             /** Iban */
             iban?: string | null;
+            /** Installment Cents */
+            installment_cents?: number | null;
+            /** Interest Rate Bp */
+            interest_rate_bp?: number | null;
             kind: components["schemas"]["AccountKind"];
             /** Name */
             name: string;
@@ -1509,7 +1513,7 @@ export interface components {
          * AccountKind
          * @enum {string}
          */
-        AccountKind: "giro" | "credit_card" | "savings" | "cash" | "other";
+        AccountKind: "giro" | "credit_card" | "savings" | "cash" | "loan" | "other";
         /** AccountOut */
         AccountOut: {
             /** Balance Cents */
@@ -1525,6 +1529,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Installment Cents */
+            installment_cents: number | null;
+            /** Interest Rate Bp */
+            interest_rate_bp: number | null;
             /** Is Archived */
             is_archived: boolean;
             /** Is Mine */
@@ -1538,6 +1546,8 @@ export interface components {
             opening_balance_cents: number;
             /** Owner User Id */
             owner_user_id: string | null;
+            /** @description Estimate for a loan; null when a value is missing or the payment only covers interest */
+            payoff: components["schemas"]["LoanPayoff"] | null;
             /** Transaction Count */
             transaction_count: number;
             visibility: components["schemas"]["AccountVisibility"];
@@ -1546,6 +1556,10 @@ export interface components {
         AccountUpdate: {
             /** Iban */
             iban?: string | null;
+            /** Installment Cents */
+            installment_cents?: number | null;
+            /** Interest Rate Bp */
+            interest_rate_bp?: number | null;
             /** Is Archived */
             is_archived?: boolean | null;
             kind?: components["schemas"]["AccountKind"] | null;
@@ -2632,6 +2646,21 @@ export interface components {
             name: string;
             /** Provider Account Uid */
             provider_account_uid: string | null;
+        };
+        /** LoanPayoff */
+        LoanPayoff: {
+            /**
+             * Interest Cents
+             * @description Interest still to be paid
+             */
+            interest_cents: number;
+            /**
+             * Month
+             * @description Month of the last payment, YYYY-MM
+             */
+            month: string;
+            /** Months */
+            months: number;
         };
         /** LoginRequest */
         LoginRequest: {
