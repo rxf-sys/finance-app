@@ -39,7 +39,9 @@ In this order. No real bank data before step 3 is complete.
 
 - Import the finance data of Orynthia v1 (export there, CSV import here). Moves before 1.0 if 1.0 is to
   replace v1 completely.
-- Alerts for unusually large bookings, loan accounts, investment tracking (depot), savings potential.
+- Done: savings potential (subscriptions per year, price increases, categories above their usual month).
+  Without the comparison with market averages from v1, because they were hard-coded and go stale.
+- Alerts for unusually large bookings, loan accounts, investment tracking (depot).
 - Coverage gate in CI.
 - Browser tests for the main flows (new dev dependency, needs approval).
 

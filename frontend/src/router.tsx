@@ -35,6 +35,7 @@ const HouseholdPage = lazy(() => import("@/routes/household").then((m) => ({ def
 const ImportPage = lazy(() => import("@/routes/import").then((m) => ({ default: m.ImportPage })));
 const MorePage = lazy(() => import("@/routes/more").then((m) => ({ default: m.MorePage })));
 const ReportsPage = lazy(() => import("@/routes/reports").then((m) => ({ default: m.ReportsPage })));
+const SavingsPage = lazy(() => import("@/routes/savings").then((m) => ({ default: m.SavingsPage })));
 const SecurityPage = lazy(() => import("@/routes/security").then((m) => ({ default: m.SecurityPage })));
 const TransactionsPage = lazy(() =>
   import("@/routes/transactions").then((m) => ({ default: m.TransactionsPage })),
@@ -151,6 +152,11 @@ const forecastRoute = createRoute({
   },
 });
 const goalsRoute = createRoute({ getParentRoute: () => appRoute, path: "/goals", component: GoalsPage });
+const savingsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/savings",
+  component: SavingsPage,
+});
 const reportsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/reports",
@@ -202,6 +208,7 @@ const routeTree = rootRoute.addChildren([
     budgetsRoute,
     forecastRoute,
     goalsRoute,
+    savingsRoute,
     reportsRoute,
     bankRoute,
     categoriesRoute,

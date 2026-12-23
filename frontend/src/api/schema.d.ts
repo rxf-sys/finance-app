@@ -1304,6 +1304,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/savings-potential": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Savings Potential */
+        get: operations["get_savings_potential_api_savings_potential_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tags": {
         parameters: {
             query?: never;
@@ -2165,6 +2182,29 @@ export interface components {
             /** Uncategorized Count */
             uncategorized_count: number;
         };
+        /** ExpensiveCategoryOut */
+        ExpensiveCategoryOut: {
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Color */
+            color: string | null;
+            /** Current Cents */
+            current_cents: number;
+            /** Icon */
+            icon: string | null;
+            /** Name */
+            name: string;
+            /** Over Cents */
+            over_cents: number;
+            /**
+             * Usual Cents
+             * @description Median month, without contract payments
+             */
+            usual_cents: number;
+        };
         /**
          * ForecastAssumptions
          * @description Baselines are medians over the complete months used; both are positive magnitudes.
@@ -2797,6 +2837,31 @@ export interface components {
             /** Transaction Id */
             transaction_id: string | null;
         };
+        /** PriceIncreaseOut */
+        PriceIncreaseOut: {
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Extra Yearly Cents */
+            extra_yearly_cents: number;
+            interval: components["schemas"]["ContractInterval"];
+            /** Name */
+            name: string;
+            /** New Cents */
+            new_cents: number;
+            /**
+             * Old Cents
+             * @description Cost per payment before the first change of the last 12 months
+             */
+            old_cents: number;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+        };
         /** ProfileCreate */
         ProfileCreate: {
             format: components["schemas"]["CsvFormat"];
@@ -2956,6 +3021,24 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** SavingsPotentialOut */
+        SavingsPotentialOut: {
+            /** Expensive Categories */
+            expensive_categories: components["schemas"]["ExpensiveCategoryOut"][];
+            /** Price Increases */
+            price_increases: components["schemas"]["PriceIncreaseOut"][];
+            /** Price Increases Yearly Cents */
+            price_increases_yearly_cents: number;
+            /** Subscriptions */
+            subscriptions: components["schemas"]["SubscriptionCost"][];
+            /** Subscriptions Yearly Cents */
+            subscriptions_yearly_cents: number;
+            /**
+             * Usual Months
+             * @description Complete months behind the usual amount; 0 to 6
+             */
+            usual_months: number;
+        };
         /** SplitIn */
         SplitIn: {
             /** Amount Cents */
@@ -2980,6 +3063,22 @@ export interface components {
             note: string | null;
             /** Position */
             position: number;
+        };
+        /** SubscriptionCost */
+        SubscriptionCost: {
+            /** Cancellation Deadline */
+            cancellation_deadline: string | null;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Last Payment Date */
+            last_payment_date: string | null;
+            /** Name */
+            name: string;
+            /** Yearly Cost Cents */
+            yearly_cost_cents: number;
         };
         /**
          * SubscriptionIn
@@ -6468,6 +6567,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_savings_potential_api_savings_potential_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsPotentialOut"];
                 };
             };
             /** @description Validation Error */
