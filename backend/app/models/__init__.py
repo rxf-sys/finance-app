@@ -21,6 +21,7 @@ from app.models.finance import (
     TransactionTag,
 )
 from app.models.identity import Household, HouseholdMember, HouseholdRole, Invite, User
+from app.models.investment import InvestmentKind, InvestmentPosition
 from app.models.planning import (
     BankConnection,
     BankConnectionStatus,
@@ -67,6 +68,8 @@ __all__ = [
     "ImportProfile",
     "ImportRun",
     "ImportStatus",
+    "InvestmentKind",
+    "InvestmentPosition",
     "Invite",
     "Notification",
     "NotificationKind",

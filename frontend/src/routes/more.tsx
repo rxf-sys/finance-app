@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
+  ChartCandlestick,
   ChevronRight,
   Landmark,
   LineChart,
@@ -25,6 +26,7 @@ const GROUPS: Item[][] = [
     { to: "/budgets", label: "Budgets", description: "Monatslimits je Kategorie", icon: PiggyBank },
     { to: "/forecast", label: "Prognose", description: "Kontostand der nächsten Monate", icon: TrendingUp },
     { to: "/goals", label: "Sparziele", description: "Rücklagen und Fortschritt", icon: Target },
+    { to: "/depot", label: "Depot", description: "Aktien, ETFs und Krypto", icon: ChartCandlestick },
     { to: "/savings", label: "Sparpotenzial", description: "Abos, Preise, teure Kategorien", icon: Scissors },
     { to: "/reports", label: "Berichte", description: "Jahresübersicht und Export", icon: LineChart },
   ],

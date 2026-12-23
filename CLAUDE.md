@@ -39,7 +39,7 @@ After changing API routes or schemas, regenerate the client types (CI fails othe
 - Dates in the UI: `TT.MM.JJJJ` via `src/lib/format.ts`. UI text is German, code and comments English.
 - API error `detail` strings are English; the frontend maps status codes to German messages.
 - Every household-scoped query filters by the caller's household (`CurrentMember`). Add an isolation test for new endpoints.
-- Private accounts are visible only to their owner: go through `app.finance.access` for accounts, transactions, contracts and savings goals; hidden ids return 404. Bank connections are private to the member who created them.
+- Private accounts are visible only to their owner: go through `app.finance.access` for accounts, transactions, contracts, savings goals and investment positions; hidden ids return 404. Bank connections are private to the member who created them.
 - Security-relevant actions write to `audit_log` via `app.sessions.audit`. Never log transaction contents.
 - Settings come from `FA_*` env vars or files in `/run/secrets` (see `app/config.py`).
 - Requests that end in an error roll back; commit explicitly first if a side effect must persist (see `_register_failure`).

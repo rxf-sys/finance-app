@@ -39,6 +39,9 @@ In this order. No real bank data before step 3 is complete.
 
 - Import the finance data of Orynthia v1 (export there, CSV import here). Moves before 1.0 if 1.0 is to
   replace v1 completely.
+- Done: investment tracking (depot). Positions and their values are entered by hand, as in v1; no prices
+  are fetched, and the depot does not count for the net worth on the dashboard yet.
+- Alerts for unusually large bookings, loan accounts, savings potential.
 - Done: loan accounts (remaining debt, interest rate and monthly payment, estimated end and remaining
   interest).
 - Alerts for unusually large bookings, investment tracking (depot), savings potential.
