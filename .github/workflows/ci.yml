@@ -65,6 +65,38 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+        working-directory: backend
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # Starts database, API and the production build itself, see playwright.config.ts.
+      - run: pnpm test:e2e
+      - name: Keep the report with traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
   secrets:
     runs-on: ubuntu-latest
     steps:
@@ -76,7 +108,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   images:
-    needs: [backend, frontend, secrets]
+    needs: [backend, frontend, browser, secrets]
     runs-on: ubuntu-latest
     permissions:
       contents: read

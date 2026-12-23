@@ -29,6 +29,7 @@ Backend (in `backend/`):
 
 Frontend (in `frontend/`):
 - `pnpm install` · `pnpm dev` (proxies `/api` to :8000) · `pnpm check` · `pnpm typecheck` · `pnpm test` · `pnpm build`
+- Browser tests: `pnpm test:e2e` (needs Docker and once `pnpm exec playwright install chromium`). They start their own database on other ports, never the development one. Files are named `e2e/*.e2e.ts`.
 
 After changing API routes or schemas, regenerate the client types (CI fails otherwise):
 `cd backend && FA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= uv run python -m app.cli export-openapi > ../frontend/src/api/openapi.json && cd ../frontend && pnpm api:types`

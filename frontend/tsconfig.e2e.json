@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.e2e.tsbuildinfo",
+    // The browser types are for functions that run inside the page.
+    "lib": ["ES2023", "DOM"],
+    "strict": true
+  },
+  "include": ["playwright.config.ts", "e2e"]
+}

@@ -41,7 +41,8 @@ In this order. No real bank data before step 3 is complete.
   replace v1 completely.
 - Alerts for unusually large bookings, loan accounts, investment tracking (depot), savings potential.
 - Coverage gate in CI.
-- Browser tests for the main flows (new dev dependency, needs approval).
+- Done: browser tests for the main flows (login, bookings, CSV import, budgets, private accounts, and
+  every page on desktop and phone).
 
 ## Phase 5: Orynthia family
 
