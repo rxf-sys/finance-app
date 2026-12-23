@@ -26,6 +26,7 @@ dev = [
     "factory-boy>=3.3.3",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
     "testcontainers[postgres]>=4.15.0",
 ]
@@ -56,6 +57,16 @@ exclude = ["alembic/versions/"]
 [[tool.mypy.overrides]]
 module = ["procrastinate.*", "testcontainers.*", "factory.*", "openpyxl.*"]
 ignore_missing_imports = true
+
+# Only active with `pytest --cov`, as in CI. A plain `pytest` run of a few tests must not fail.
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+# A floor a little below the current value (95 %), so that untested code shows up. Not a target.
+fail_under = 93
+skip_covered = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

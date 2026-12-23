@@ -22,13 +22,13 @@ Deployed with Docker Compose on a Proxmox VM, reachable through Cloudflare Tunne
 ## Commands
 
 Backend (in `backend/`):
-- `uv sync` · `uv run pytest` (needs Docker for testcontainers) · `uv run ruff format . && uv run ruff check .` · `uv run mypy app tests`
+- `uv sync` · `uv run pytest` (needs Docker for testcontainers; CI adds `--cov`, minimum in `pyproject.toml`) · `uv run ruff format . && uv run ruff check .` · `uv run mypy app tests`
 - Dev server: `docker compose -f ../compose.dev.yaml up -d`, then with `FA_DB_PASSWORD=devpass FA_ENCRYPTION_KEY=<key> FA_COOKIE_SECURE=false`: `uv run alembic upgrade head && uv run uvicorn app.main:app --reload`
 - New migration: `uv run alembic revision --autogenerate -m "..."`, then review the file
 - Demo data for screenshots (empty database only, refuses otherwise): `uv run python -m app.cli seed-demo`; fictional names and example IBANs, see `app/demo.py`
 
 Frontend (in `frontend/`):
-- `pnpm install` · `pnpm dev` (proxies `/api` to :8000) · `pnpm check` · `pnpm typecheck` · `pnpm test` · `pnpm build`
+- `pnpm install` · `pnpm dev` (proxies `/api` to :8000) · `pnpm check` · `pnpm typecheck` · `pnpm test` (CI adds `--coverage`, minimum in `vite.config.ts`) · `pnpm build`
 
 After changing API routes or schemas, regenerate the client types (CI fails otherwise):
 `cd backend && FA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= uv run python -m app.cli export-openapi > ../frontend/src/api/openapi.json && cd ../frontend && pnpm api:types`
