@@ -5,7 +5,7 @@ Error messages that reach the client are static; cell contents never appear in t
 
 import uuid
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
 from itertools import islice
@@ -23,7 +23,7 @@ from app.finance.rules import apply_rules, load_rules, matches
 from app.finance.transfers import detect_transfers
 from app.importing import CsvFormat, ParsedRow, ParseResult, RowError, parse
 from app.importing._sniff import decode_bytes, read_records
-from app.models import Account, Category, ImportRun, ImportStatus, Transaction
+from app.models import Account, Category, CategorySource, ImportRun, ImportStatus, Transaction
 from app.models.base import utcnow
 
 PREVIEW_ROWS = 100
@@ -58,7 +58,7 @@ class ImportPreview:
 
 
 @dataclass
-class _Plan:
+class ImportPlan:
     rows: list[tuple[ParsedRow, str]]  # importable rows with their dedupe hash
     duplicates: set[str]
     errors: list[RowError]
@@ -110,8 +110,8 @@ def _existing_hashes(db: Session, account: Account, hashes: Sequence[str]) -> se
     return found
 
 
-def _plan(db: Session, account: Account, data: bytes, fmt: CsvFormat) -> _Plan:
-    parsed = _parse_file(data, fmt)
+def plan_rows(db: Session, account: Account, parsed: ParseResult) -> ImportPlan:
+    """Sort parsed rows into importable ones, duplicates and errors for this account."""
     errors = list(parsed.errors)
     importable: list[ParsedRow] = []
     mismatches = 0
@@ -123,7 +123,7 @@ def _plan(db: Session, account: Account, data: bytes, fmt: CsvFormat) -> _Plan:
             importable.append(row)
     errors.sort(key=lambda e: e.line_no)
     hashes = _hashes(account, importable)
-    return _Plan(
+    return ImportPlan(
         rows=list(zip(importable, hashes, strict=True)),
         duplicates=_existing_hashes(db, account, hashes),
         errors=errors,
@@ -158,7 +158,7 @@ def _new_transaction(
 def preview_import(
     db: Session, member: MemberContext, account: Account, data: bytes, fmt: CsvFormat
 ) -> ImportPreview:
-    plan = _plan(db, account, data, fmt)
+    plan = plan_rows(db, account, _parse_file(data, fmt))
     rules = load_rules(db, member.household.id)
     out_rows: list[PreviewRow] = []
     for row, dedupe_hash in plan.rows[:PREVIEW_ROWS]:
@@ -216,8 +216,26 @@ def run_import(
     profile_name: str,
     filename: str | None,
 ) -> ImportRun:
-    """Insert the new rows atomically. A concurrent import of the same rows gives 409."""
-    plan = _plan(db, account, data, fmt)
+    plan = plan_rows(db, account, _parse_file(data, fmt))
+    run, transactions = insert_rows(db, member, account, plan, profile_name, filename)
+    post_process(db, member, transactions, [account.id])
+    return run
+
+
+def insert_rows(
+    db: Session,
+    member: MemberContext,
+    account: Account,
+    plan: ImportPlan,
+    profile_name: str,
+    filename: str | None,
+    *,
+    category_by_line: Mapping[int, uuid.UUID] | None = None,
+) -> tuple[ImportRun, list[Transaction]]:
+    """Insert the new rows atomically. A concurrent import of the same rows gives 409.
+
+    `category_by_line` categorizes rows as if set by hand, so no rule overrides them later.
+    """
     new_rows = [(row, h) for row, h in plan.rows if h not in plan.duplicates]
     now = utcnow()
     run = ImportRun(
@@ -240,18 +258,28 @@ def run_import(
             db.add(run)
             db.flush()
             transactions = [_new_transaction(member, account, row, h, run.id) for row, h in new_rows]
+            for (row, _), tx in zip(new_rows, transactions, strict=True):
+                if category_by_line and row.line_no in category_by_line:
+                    tx.category_id = category_by_line[row.line_no]
+                    tx.category_source = CategorySource.MANUAL
             db.add_all(transactions)
             db.flush()
     except IntegrityError as exc:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Import conflicts with a concurrent import, please retry"
         ) from exc
+    return run, transactions
+
+
+def post_process(
+    db: Session, member: MemberContext, transactions: Sequence[Transaction], account_ids: Sequence[uuid.UUID]
+) -> None:
+    """Categorize new rows, pair transfers and match or detect contracts."""
     apply_rules(db, member.household.id, transactions)
     detect_transfers(db, member.household.id, transactions, member=member)
     match_payments(db, member.household.id, transactions)
-    detect_contracts(db, member.household.id, account_ids=[account.id])
+    detect_contracts(db, member.household.id, account_ids=account_ids)
     db.flush()
-    return run
 
 
 def sample_rows(data: bytes, header_row: int, delimiter: str, limit: int = 5) -> list[list[str]]:

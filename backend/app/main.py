@@ -22,6 +22,7 @@ from app.api import (
     reports,
     rules,
     savings_goals,
+    savings_potential,
     tags,
     transactions,
 )
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
         reports.router,
         savings_goals.router,
         investments.router,
+        savings_potential.router,
         notifications.router,
         push.router,
         banking.router,

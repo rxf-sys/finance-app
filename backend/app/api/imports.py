@@ -13,11 +13,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api import import_schemas as schemas
+from app.api.categories import get_category
 from app.api.common import conflict_on_duplicate
+from app.config import Settings
 from app.deps import CurrentMember, DbDep, MemberContext, SettingsDep
 from app.finance.access import get_visible_account, visible_account_clause
-from app.finance.importer import preview_import, run_import, sample_rows
+from app.finance.importer import PREVIEW_ERRORS, preview_import, run_import, sample_rows
+from app.finance.orynthia_import import import_export, read_export, suggest_accounts, suggest_categories
 from app.importing import PRESETS, CsvFormat, suggest_format
+from app.importing.orynthia import V1Account
 from app.models import Account, ImportProfile, ImportRun
 from app.sessions import audit
 
@@ -114,21 +118,27 @@ def commit_import(
     run = run_import(
         db, member, account, data, body.format, body.profile_name or DEFAULT_PROFILE_NAME, body.filename
     )
-    # Counts and ids only; never transaction contents.
+    _audit_run(db, request, settings, member, run)
+    return schemas.ImportRunOut.model_validate(run, from_attributes=True)
+
+
+def _audit_run(
+    db: Session, request: Request, settings: Settings, member: MemberContext, run: ImportRun
+) -> None:
+    """Counts and ids only; never transaction contents."""
     audit(
         db,
         request,
         settings,
         "import_completed",
         member.user,
-        account_id=str(account.id),
+        account_id=str(run.account_id),
         import_run_id=str(run.id),
         rows_total=str(run.rows_total),
         rows_new=str(run.rows_new),
         rows_duplicate=str(run.rows_duplicate),
         rows_skipped=str(run.rows_skipped),
     )
-    return schemas.ImportRunOut.model_validate(run, from_attributes=True)
 
 
 @router.get("")
@@ -143,6 +153,53 @@ def list_runs(
         get_visible_account(db, member, account_id)
         query = query.where(ImportRun.account_id == account_id)
     runs = db.scalars(query.order_by(ImportRun.started_at.desc(), ImportRun.id).limit(MAX_RUNS))
+    return [schemas.ImportRunOut.model_validate(run, from_attributes=True) for run in runs]
+
+
+# ---------------------------------------------------------------- Orynthia v1
+
+
+@router.post("/orynthia/analyze")
+def analyze_orynthia(body: schemas.AnalyzeRequest, member: CurrentMember, db: DbDep) -> schemas.V1AnalyzeOut:
+    """Which accounts and categories an Orynthia v1 export contains, with a suggested mapping."""
+    export = read_export(decode_upload(body.content_base64))
+    return schemas.V1AnalyzeOut(
+        rows_total=len(export.rows) + len(export.errors),
+        errors_total=len(export.errors),
+        errors=[
+            schemas.RowErrorOut(line_no=e.line_no, message=e.message) for e in export.errors[:PREVIEW_ERRORS]
+        ],
+        accounts=[
+            schemas.V1AnalyzeAccount.model_validate(s, from_attributes=True)
+            for s in suggest_accounts(db, member, export)
+        ],
+        categories=[
+            schemas.V1AnalyzeCategory.model_validate(s, from_attributes=True)
+            for s in suggest_categories(db, member, export)
+        ],
+    )
+
+
+@router.post("/orynthia", status_code=status.HTTP_201_CREATED)
+def commit_orynthia(
+    body: schemas.V1ImportRequest,
+    request: Request,
+    member: CurrentMember,
+    db: DbDep,
+    settings: SettingsDep,
+) -> list[schemas.ImportRunOut]:
+    """Import all mapped accounts of an Orynthia v1 export in one go: everything or nothing."""
+    targets: dict[V1Account, Account] = {}
+    for mapping in body.accounts:
+        source = V1Account(**mapping.source.model_dump())
+        if source in targets:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Account mapped more than once")
+        targets[source] = get_visible_account(db, member, mapping.account_id)
+    categories = {c.name: get_category(db, member, c.category_id).id for c in body.categories}
+    export = read_export(decode_upload(body.content_base64))
+    runs = import_export(db, member, export, targets, categories, body.filename)
+    for run in runs:
+        _audit_run(db, request, settings, member, run)
     return [schemas.ImportRunOut.model_validate(run, from_attributes=True) for run in runs]
 
 

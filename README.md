@@ -6,11 +6,14 @@ Self-hosted household finance app: accounts, categories, contracts and budgets f
 several members. Runs as a Docker Compose stack, published through Cloudflare Tunnel behind Cloudflare Access.
 
 - **Bookings:** CSV import with presets for DKB, ING, Sparkasse, N26 and Commerzbank and automatic column
-  detection for others; duplicates, categories with learning rules, splits, tags, transfer pairing
+  detection for others, import of an Orynthia v1 export; duplicates, categories with learning rules, splits,
+  tags, transfer pairing
 - **Bank sync** through Enable Banking (optional)
 - **Contracts:** detection of recurring payments, cancellation deadlines and letters
 - **Planning:** budgets, "frei verfügbar", forecast for 1 to 3 months, savings goals
 - **Depot:** shares, ETFs, funds and coins with value and gain, entered by hand
+- **Planning:** budgets, "frei verfügbar", forecast for 1 to 3 months, savings goals,
+  savings potential
 - **Reports** by year and category, export as CSV or Excel
 - **Notifications** in the app and by Web Push (optional), with quiet hours at night
 - **Household:** several members by invite, shared or private accounts

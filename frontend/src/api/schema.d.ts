@@ -940,6 +940,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/imports/orynthia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Commit Orynthia
+         * @description Import all mapped accounts of an Orynthia v1 export in one go: everything or nothing.
+         */
+        post: operations["commit_orynthia_api_imports_orynthia_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/orynthia/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Analyze Orynthia
+         * @description Which accounts and categories an Orynthia v1 export contains, with a suggested mapping.
+         */
+        post: operations["analyze_orynthia_api_imports_orynthia_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/imports/presets": {
         parameters: {
             query?: never;
@@ -1343,6 +1383,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/savings-potential": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Savings Potential */
+        get: operations["get_savings_potential_api_savings_potential_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tags": {
         parameters: {
             query?: never;
@@ -1476,6 +1533,10 @@ export interface components {
         AccountCreate: {
             /** Iban */
             iban?: string | null;
+            /** Installment Cents */
+            installment_cents?: number | null;
+            /** Interest Rate Bp */
+            interest_rate_bp?: number | null;
             kind: components["schemas"]["AccountKind"];
             /** Name */
             name: string;
@@ -1491,7 +1552,7 @@ export interface components {
          * AccountKind
          * @enum {string}
          */
-        AccountKind: "giro" | "credit_card" | "savings" | "cash" | "other";
+        AccountKind: "giro" | "credit_card" | "savings" | "cash" | "loan" | "other";
         /** AccountOut */
         AccountOut: {
             /** Balance Cents */
@@ -1507,6 +1568,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Installment Cents */
+            installment_cents: number | null;
+            /** Interest Rate Bp */
+            interest_rate_bp: number | null;
             /** Is Archived */
             is_archived: boolean;
             /** Is Mine */
@@ -1520,6 +1585,8 @@ export interface components {
             opening_balance_cents: number;
             /** Owner User Id */
             owner_user_id: string | null;
+            /** @description Estimate for a loan; null when a value is missing or the payment only covers interest */
+            payoff: components["schemas"]["LoanPayoff"] | null;
             /** Transaction Count */
             transaction_count: number;
             visibility: components["schemas"]["AccountVisibility"];
@@ -1528,6 +1595,10 @@ export interface components {
         AccountUpdate: {
             /** Iban */
             iban?: string | null;
+            /** Installment Cents */
+            installment_cents?: number | null;
+            /** Interest Rate Bp */
+            interest_rate_bp?: number | null;
             /** Is Archived */
             is_archived?: boolean | null;
             kind?: components["schemas"]["AccountKind"] | null;
@@ -2204,6 +2275,29 @@ export interface components {
             /** Uncategorized Count */
             uncategorized_count: number;
         };
+        /** ExpensiveCategoryOut */
+        ExpensiveCategoryOut: {
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Color */
+            color: string | null;
+            /** Current Cents */
+            current_cents: number;
+            /** Icon */
+            icon: string | null;
+            /** Name */
+            name: string;
+            /** Over Cents */
+            over_cents: number;
+            /**
+             * Usual Cents
+             * @description Median month, without contract payments
+             */
+            usual_cents: number;
+        };
         /**
          * ForecastAssumptions
          * @description Baselines are medians over the complete months used; both are positive magnitudes.
@@ -2597,6 +2691,21 @@ export interface components {
             /** Provider Account Uid */
             provider_account_uid: string | null;
         };
+        /** LoanPayoff */
+        LoanPayoff: {
+            /**
+             * Interest Cents
+             * @description Interest still to be paid
+             */
+            interest_cents: number;
+            /**
+             * Month
+             * @description Month of the last payment, YYYY-MM
+             */
+            month: string;
+            /** Months */
+            months: number;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -2685,7 +2794,7 @@ export interface components {
          * NotificationKind
          * @enum {string}
          */
-        NotificationKind: "contract_notice" | "price_change" | "budget_warning" | "consent_expiry" | "sync_failed";
+        NotificationKind: "contract_notice" | "price_change" | "budget_warning" | "consent_expiry" | "sync_failed" | "large_booking";
         /** NotificationOut */
         NotificationOut: {
             /** Body */
@@ -2929,6 +3038,31 @@ export interface components {
             /** Transaction Id */
             transaction_id: string | null;
         };
+        /** PriceIncreaseOut */
+        PriceIncreaseOut: {
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Extra Yearly Cents */
+            extra_yearly_cents: number;
+            interval: components["schemas"]["ContractInterval"];
+            /** Name */
+            name: string;
+            /** New Cents */
+            new_cents: number;
+            /**
+             * Old Cents
+             * @description Cost per payment before the first change of the last 12 months
+             */
+            old_cents: number;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+        };
         /** ProfileCreate */
         ProfileCreate: {
             format: components["schemas"]["CsvFormat"];
@@ -3088,6 +3222,24 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** SavingsPotentialOut */
+        SavingsPotentialOut: {
+            /** Expensive Categories */
+            expensive_categories: components["schemas"]["ExpensiveCategoryOut"][];
+            /** Price Increases */
+            price_increases: components["schemas"]["PriceIncreaseOut"][];
+            /** Price Increases Yearly Cents */
+            price_increases_yearly_cents: number;
+            /** Subscriptions */
+            subscriptions: components["schemas"]["SubscriptionCost"][];
+            /** Subscriptions Yearly Cents */
+            subscriptions_yearly_cents: number;
+            /**
+             * Usual Months
+             * @description Complete months behind the usual amount; 0 to 6
+             */
+            usual_months: number;
+        };
         /** SplitIn */
         SplitIn: {
             /** Amount Cents */
@@ -3112,6 +3264,22 @@ export interface components {
             note: string | null;
             /** Position */
             position: number;
+        };
+        /** SubscriptionCost */
+        SubscriptionCost: {
+            /** Cancellation Deadline */
+            cancellation_deadline: string | null;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Last Payment Date */
+            last_payment_date: string | null;
+            /** Name */
+            name: string;
+            /** Yearly Cost Cents */
+            yearly_cost_cents: number;
         };
         /**
          * SubscriptionIn
@@ -3480,6 +3648,96 @@ export interface components {
         UnsubscribeIn: {
             /** Endpoint */
             endpoint: string;
+        };
+        /** V1AccountMapping */
+        V1AccountMapping: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            source: components["schemas"]["V1AccountRef"];
+        };
+        /**
+         * V1AccountRef
+         * @description An account as the export of Orynthia v1 names it.
+         */
+        V1AccountRef: {
+            /** Bank */
+            bank: string;
+            /** Iban */
+            iban: string;
+            /** Name */
+            name: string;
+        };
+        /** V1AnalyzeAccount */
+        V1AnalyzeAccount: {
+            /**
+             * First Date
+             * Format: date
+             */
+            first_date: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /** Rows */
+            rows: number;
+            source: components["schemas"]["V1AccountRef"];
+            /** Suggested Account Id */
+            suggested_account_id: string | null;
+            /** Sum Cents */
+            sum_cents: number;
+        };
+        /** V1AnalyzeCategory */
+        V1AnalyzeCategory: {
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: number;
+            /** Suggested Category Id */
+            suggested_category_id: string | null;
+        };
+        /** V1AnalyzeOut */
+        V1AnalyzeOut: {
+            /** Accounts */
+            accounts: components["schemas"]["V1AnalyzeAccount"][];
+            /** Categories */
+            categories: components["schemas"]["V1AnalyzeCategory"][];
+            /** Errors */
+            errors: components["schemas"]["RowErrorOut"][];
+            /** Errors Total */
+            errors_total: number;
+            /** Rows Total */
+            rows_total: number;
+        };
+        /** V1CategoryMapping */
+        V1CategoryMapping: {
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Name */
+            name: string;
+        };
+        /** V1ImportRequest */
+        V1ImportRequest: {
+            /**
+             * Accounts
+             * @description Accounts that are not listed are left out
+             */
+            accounts: components["schemas"]["V1AccountMapping"][];
+            /**
+             * Categories
+             * @description Bookings of other categories go through the rules
+             */
+            categories?: components["schemas"]["V1CategoryMapping"][];
+            /** Content Base64 */
+            content_base64: string;
+            /** Filename */
+            filename: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -5682,6 +5940,76 @@ export interface operations {
             };
         };
     };
+    commit_orynthia_api_imports_orynthia_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analyze_orynthia_api_imports_orynthia_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyzeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1AnalyzeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_presets_api_imports_presets_get: {
         parameters: {
             query?: never;
@@ -6734,6 +7062,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_savings_potential_api_savings_potential_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsPotentialOut"];
                 };
             };
             /** @description Validation Error */

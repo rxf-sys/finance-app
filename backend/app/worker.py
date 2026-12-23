@@ -89,7 +89,7 @@ def detect_contracts_nightly(timestamp: int) -> None:
 @app.periodic(cron="5 6 * * *", tzinfo="Europe/Berlin")
 @app.task(queueing_lock="generate_notifications")
 def generate_notifications_daily(timestamp: int) -> None:
-    """Create deadline, budget and consent notices; safe to rerun thanks to dedupe keys."""
+    """Create deadline, budget, consent and large booking notices; safe to rerun thanks to dedupe keys."""
     with get_sessionmaker().begin() as db:
         generate_notifications(db, today_berlin())
     # Only after the commit: the dispatcher reads the new notices in its own transaction.
