@@ -1,7 +1,7 @@
 """loan accounts
 
 Revision ID: a41d7c25e8f0
-Revises: 0e1dedbd7b3d
+Revises: 5c0e6f3a9b17
 Create Date: 2026-12-23 03:00:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = 'a41d7c25e8f0'
-down_revision: Union[str, Sequence[str], None] = '0e1dedbd7b3d'
+down_revision: Union[str, Sequence[str], None] = '5c0e6f3a9b17'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
