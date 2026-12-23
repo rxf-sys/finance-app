@@ -5871,6 +5871,227 @@
         "title": "UnsubscribeIn",
         "type": "object"
       },
+      "V1AccountMapping": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/V1AccountRef"
+          }
+        },
+        "required": [
+          "source",
+          "account_id"
+        ],
+        "title": "V1AccountMapping",
+        "type": "object"
+      },
+      "V1AccountRef": {
+        "description": "An account as the export of Orynthia v1 names it.",
+        "properties": {
+          "bank": {
+            "title": "Bank",
+            "type": "string"
+          },
+          "iban": {
+            "title": "Iban",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bank",
+          "iban"
+        ],
+        "title": "V1AccountRef",
+        "type": "object"
+      },
+      "V1AnalyzeAccount": {
+        "properties": {
+          "first_date": {
+            "format": "date",
+            "title": "First Date",
+            "type": "string"
+          },
+          "last_date": {
+            "format": "date",
+            "title": "Last Date",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/V1AccountRef"
+          },
+          "suggested_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Account Id"
+          },
+          "sum_cents": {
+            "title": "Sum Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "rows",
+          "sum_cents",
+          "first_date",
+          "last_date",
+          "suggested_account_id"
+        ],
+        "title": "V1AnalyzeAccount",
+        "type": "object"
+      },
+      "V1AnalyzeCategory": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "suggested_category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Category Id"
+          }
+        },
+        "required": [
+          "name",
+          "rows",
+          "suggested_category_id"
+        ],
+        "title": "V1AnalyzeCategory",
+        "type": "object"
+      },
+      "V1AnalyzeOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/V1AnalyzeAccount"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/V1AnalyzeCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowErrorOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "errors_total": {
+            "title": "Errors Total",
+            "type": "integer"
+          },
+          "rows_total": {
+            "title": "Rows Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows_total",
+          "errors_total",
+          "errors",
+          "accounts",
+          "categories"
+        ],
+        "title": "V1AnalyzeOut",
+        "type": "object"
+      },
+      "V1CategoryMapping": {
+        "properties": {
+          "category_id": {
+            "format": "uuid",
+            "title": "Category Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category_id"
+        ],
+        "title": "V1CategoryMapping",
+        "type": "object"
+      },
+      "V1ImportRequest": {
+        "properties": {
+          "accounts": {
+            "description": "Accounts that are not listed are left out",
+            "items": {
+              "$ref": "#/components/schemas/V1AccountMapping"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Accounts",
+            "type": "array"
+          },
+          "categories": {
+            "description": "Bookings of other categories go through the rules",
+            "items": {
+              "$ref": "#/components/schemas/V1CategoryMapping"
+            },
+            "maxItems": 1000,
+            "title": "Categories",
+            "type": "array"
+          },
+          "content_base64": {
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_base64",
+          "filename",
+          "accounts"
+        ],
+        "title": "V1ImportRequest",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -9739,6 +9960,130 @@
           }
         },
         "summary": "Analyze",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/imports/orynthia": {
+      "post": {
+        "description": "Import all mapped accounts of an Orynthia v1 export in one go: everything or nothing.",
+        "operationId": "commit_orynthia_api_imports_orynthia_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportRunOut"
+                  },
+                  "title": "Response Commit Orynthia Api Imports Orynthia Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commit Orynthia",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/imports/orynthia/analyze": {
+      "post": {
+        "description": "Which accounts and categories an Orynthia v1 export contains, with a suggested mapping.",
+        "operationId": "analyze_orynthia_api_imports_orynthia_analyze_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1AnalyzeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyze Orynthia",
         "tags": [
           "imports"
         ]

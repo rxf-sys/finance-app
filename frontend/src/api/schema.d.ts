@@ -940,6 +940,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/imports/orynthia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Commit Orynthia
+         * @description Import all mapped accounts of an Orynthia v1 export in one go: everything or nothing.
+         */
+        post: operations["commit_orynthia_api_imports_orynthia_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/orynthia/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Analyze Orynthia
+         * @description Which accounts and categories an Orynthia v1 export contains, with a suggested mapping.
+         */
+        post: operations["analyze_orynthia_api_imports_orynthia_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/imports/presets": {
         parameters: {
             query?: never;
@@ -3349,6 +3389,96 @@ export interface components {
             /** Endpoint */
             endpoint: string;
         };
+        /** V1AccountMapping */
+        V1AccountMapping: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            source: components["schemas"]["V1AccountRef"];
+        };
+        /**
+         * V1AccountRef
+         * @description An account as the export of Orynthia v1 names it.
+         */
+        V1AccountRef: {
+            /** Bank */
+            bank: string;
+            /** Iban */
+            iban: string;
+            /** Name */
+            name: string;
+        };
+        /** V1AnalyzeAccount */
+        V1AnalyzeAccount: {
+            /**
+             * First Date
+             * Format: date
+             */
+            first_date: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /** Rows */
+            rows: number;
+            source: components["schemas"]["V1AccountRef"];
+            /** Suggested Account Id */
+            suggested_account_id: string | null;
+            /** Sum Cents */
+            sum_cents: number;
+        };
+        /** V1AnalyzeCategory */
+        V1AnalyzeCategory: {
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: number;
+            /** Suggested Category Id */
+            suggested_category_id: string | null;
+        };
+        /** V1AnalyzeOut */
+        V1AnalyzeOut: {
+            /** Accounts */
+            accounts: components["schemas"]["V1AnalyzeAccount"][];
+            /** Categories */
+            categories: components["schemas"]["V1AnalyzeCategory"][];
+            /** Errors */
+            errors: components["schemas"]["RowErrorOut"][];
+            /** Errors Total */
+            errors_total: number;
+            /** Rows Total */
+            rows_total: number;
+        };
+        /** V1CategoryMapping */
+        V1CategoryMapping: {
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Name */
+            name: string;
+        };
+        /** V1ImportRequest */
+        V1ImportRequest: {
+            /**
+             * Accounts
+             * @description Accounts that are not listed are left out
+             */
+            accounts: components["schemas"]["V1AccountMapping"][];
+            /**
+             * Categories
+             * @description Bookings of other categories go through the rules
+             */
+            categories?: components["schemas"]["V1CategoryMapping"][];
+            /** Content Base64 */
+            content_base64: string;
+            /** Filename */
+            filename: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -5537,6 +5667,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyzeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commit_orynthia_api_imports_orynthia_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analyze_orynthia_api_imports_orynthia_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyzeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1AnalyzeOut"];
                 };
             };
             /** @description Validation Error */
