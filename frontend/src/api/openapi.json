@@ -3681,7 +3681,8 @@
           "price_change",
           "budget_warning",
           "consent_expiry",
-          "sync_failed"
+          "sync_failed",
+          "large_booking"
         ],
         "title": "NotificationKind",
         "type": "string"

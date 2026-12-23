@@ -37,6 +37,11 @@ In this order. No real bank data before step 3 is complete.
 
 ## Phase 4: parity with Orynthia v1
 
+- Import the finance data of Orynthia v1 (export there, CSV import here). Moves before 1.0 if 1.0 is to
+  replace v1 completely.
+- Done: notice for unusually large expenses (at least 200 € and five times the usual amount on that account,
+  without transfers and contract payments).
+- Loan accounts, investment tracking (depot), savings potential.
 - Done: import of the bookings and categories of Orynthia v1 from its CSV export, under Import. That export
   holds nothing else: contracts, budgets, savings goals, notes, tags and depot positions are entered again
   by hand (contracts are detected from the bookings).
