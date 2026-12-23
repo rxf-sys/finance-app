@@ -14,6 +14,34 @@
             ],
             "title": "Iban"
           },
+          "installment_cents": {
+            "anyOf": [
+              {
+                "description": "Loans only: monthly payment",
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment Cents"
+          },
+          "interest_rate_bp": {
+            "anyOf": [
+              {
+                "description": "Loans only: yearly, 345 = 3.45 %",
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Bp"
+          },
           "kind": {
             "$ref": "#/components/schemas/AccountKind"
           },
@@ -48,6 +76,7 @@
           "credit_card",
           "savings",
           "cash",
+          "loan",
           "other"
         ],
         "title": "AccountKind",
@@ -82,6 +111,28 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "installment_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment Cents"
+          },
+          "interest_rate_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Bp"
           },
           "is_archived": {
             "title": "Is Archived",
@@ -126,6 +177,17 @@
             ],
             "title": "Owner User Id"
           },
+          "payoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoanPayoff"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimate for a loan; null when a value is missing or the payment only covers interest"
+          },
           "transaction_count": {
             "title": "Transaction Count",
             "type": "integer"
@@ -148,7 +210,10 @@
           "is_mine",
           "transaction_count",
           "last_booking_date",
-          "bank_linked"
+          "bank_linked",
+          "interest_rate_bp",
+          "installment_cents",
+          "payoff"
         ],
         "title": "AccountOut",
         "type": "object"
@@ -165,6 +230,34 @@
               }
             ],
             "title": "Iban"
+          },
+          "installment_cents": {
+            "anyOf": [
+              {
+                "description": "Loans only: monthly payment",
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment Cents"
+          },
+          "interest_rate_bp": {
+            "anyOf": [
+              {
+                "description": "Loans only: yearly, 345 = 3.45 %",
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Bp"
           },
           "is_archived": {
             "anyOf": [
@@ -3442,6 +3535,31 @@
           "provider_account_uid"
         ],
         "title": "LinkedAccountOut",
+        "type": "object"
+      },
+      "LoanPayoff": {
+        "properties": {
+          "interest_cents": {
+            "description": "Interest still to be paid",
+            "title": "Interest Cents",
+            "type": "integer"
+          },
+          "month": {
+            "description": "Month of the last payment, YYYY-MM",
+            "title": "Month",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "months",
+          "month",
+          "interest_cents"
+        ],
+        "title": "LoanPayoff",
         "type": "object"
       },
       "LoginRequest": {

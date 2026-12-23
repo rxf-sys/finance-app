@@ -34,6 +34,7 @@ class AccountKind(enum.StrEnum):
     CREDIT_CARD = "credit_card"
     SAVINGS = "savings"
     CASH = "cash"
+    LOAN = "loan"  # the balance is the remaining debt, negative
     OTHER = "other"
 
 
@@ -88,6 +89,9 @@ class Account(UUIDPrimaryKey, CreatedAt, Base):
     provider_account_uid: Mapped[str | None] = mapped_column(String(100))
     # First day to fetch from the bank, chosen when linking; used until a sync has completed.
     sync_from: Mapped[date | None]
+    # Loans only: yearly interest in basis points (345 = 3.45 %) and the monthly payment.
+    interest_rate_bp: Mapped[int | None]
+    installment_cents: Mapped[int | None] = mapped_column(BigInteger)
 
 
 class Category(UUIDPrimaryKey, CreatedAt, Base):
