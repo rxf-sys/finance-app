@@ -23,6 +23,7 @@ from app.config import Settings, get_settings
 from app.deps import MemberContext
 from app.finance.contracts import detect_contracts, match_payments
 from app.finance.dedupe import compute_dedupe_hash
+from app.finance.large_bookings import notify_large_bookings
 from app.finance.normalize import normalize_text
 from app.finance.rules import apply_rules
 from app.finance.transfers import detect_transfers
@@ -262,6 +263,8 @@ def sync_connection(
     finally:
         if own_client:
             client.close()
+    # After the last account, so that transfers between accounts of this connection are paired.
+    notify_large_bookings(db, connection.household_id, today)
     connection.last_sync_at = now
     if connection.status is BankConnectionStatus.ACTIVE and not failed:
         connection.last_error = None

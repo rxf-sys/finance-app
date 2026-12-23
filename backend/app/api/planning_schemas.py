@@ -322,3 +322,43 @@ class ForecastOut(BaseModel):
     events: list[ForecastEventOut]
     assumptions: ForecastAssumptions
     insufficient_history: bool
+
+
+# ---------------------------------------------------------------- savings potential
+
+
+class SubscriptionCost(BaseModel):
+    contract_id: uuid.UUID
+    name: str
+    yearly_cost_cents: int
+    last_payment_date: date | None
+    cancellation_deadline: date | None
+
+
+class PriceIncreaseOut(BaseModel):
+    contract_id: uuid.UUID
+    name: str
+    interval: ContractInterval
+    old_cents: int = Field(description="Cost per payment before the first change of the last 12 months")
+    new_cents: int
+    since: date
+    extra_yearly_cents: int
+
+
+class ExpensiveCategoryOut(BaseModel):
+    category_id: uuid.UUID
+    name: str
+    icon: str | None
+    color: str | None
+    usual_cents: int = Field(description="Median month, without contract payments")
+    current_cents: int
+    over_cents: int
+
+
+class SavingsPotentialOut(BaseModel):
+    subscriptions: list[SubscriptionCost]
+    subscriptions_yearly_cents: int
+    price_increases: list[PriceIncreaseOut]
+    price_increases_yearly_cents: int
+    expensive_categories: list[ExpensiveCategoryOut]
+    usual_months: int = Field(description="Complete months behind the usual amount; 0 to 6")

@@ -42,6 +42,16 @@ In this order. No real bank data before step 3 is complete.
 - Done: loan accounts (remaining debt, interest rate and monthly payment, estimated end and remaining
   interest).
 - Alerts for unusually large bookings, investment tracking (depot), savings potential.
+- Done: savings potential (subscriptions per year, price increases, categories above their usual month).
+  Without the comparison with market averages from v1, because they were hard-coded and go stale.
+- Alerts for unusually large bookings, loan accounts, investment tracking (depot).
+- Done: notice for unusually large expenses (at least 200 € and five times the usual amount on that account,
+  without transfers and contract payments).
+- Loan accounts, investment tracking (depot), savings potential.
+- Done: import of the bookings and categories of Orynthia v1 from its CSV export, under Import. That export
+  holds nothing else: contracts, budgets, savings goals, notes, tags and depot positions are entered again
+  by hand (contracts are detected from the bookings).
+- Alerts for unusually large bookings, loan accounts, investment tracking (depot), savings potential.
 - Coverage gate in CI.
 - Browser tests for the main flows (new dev dependency, needs approval).
 

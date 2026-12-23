@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, Check, FileUp, Loader2 } from "lucide-react";
-import { type DragEvent, useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, ArrowLeft, Check, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { api, mutationErrorMessage, unwrap } from "@/api/client";
 import {
   accountsQuery,
@@ -14,6 +14,7 @@ import {
 import type { components } from "@/api/schema";
 import { Amount } from "@/components/amount";
 import { CategoryBadge } from "@/components/category-badge";
+import { FileDrop } from "@/components/file-drop";
 import { FormField } from "@/components/form-field";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +38,7 @@ import {
   rolesFromFormat,
   settingsFromFormat,
 } from "@/lib/import";
+import { isOrynthiaExport } from "@/lib/orynthia";
 import { cn } from "@/lib/utils";
 
 type Analysis = components["schemas"]["AnalyzeOut"];
@@ -329,7 +331,29 @@ export function ImportPage({ account: preselected }: { account?: string }) {
         />
       )}
 
-      {step === 2 && analysis && (
+      {step === 1 && <OrynthiaCard />}
+
+      {step === 2 && analysis && isOrynthiaExport(analysis.headers) && (
+        <Card className="space-y-4">
+          <div>
+            <CardTitle>Das ist ein Export aus Orynthia v1</CardTitle>
+            <CardDescription>
+              Die Datei kann mehrere Konten enthalten und bringt ihre Kategorien mit. Dafür gibt es einen
+              eigenen Weg, sonst landen alle Buchungen in einem Konto.
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap justify-between gap-2">
+            <Button variant="secondary" onClick={reset}>
+              <ArrowLeft aria-hidden /> Andere Datei
+            </Button>
+            <Button asChild>
+              <Link to="/import/orynthia">Zur Übernahme aus Orynthia v1</Link>
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {step === 2 && analysis && !isOrynthiaExport(analysis.headers) && (
         <Card className="space-y-5">
           <div>
             <CardTitle>Spalten zuordnen</CardTitle>
@@ -466,6 +490,20 @@ export function ImportPage({ account: preselected }: { account?: string }) {
   );
 }
 
+function OrynthiaCard() {
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <CardTitle>Umstieg von Orynthia v1</CardTitle>
+        <CardDescription>Buchungen aller Konten samt Kategorien in einem Schritt übernehmen.</CardDescription>
+      </div>
+      <Button asChild variant="secondary">
+        <Link to="/import/orynthia">Übernehmen</Link>
+      </Button>
+    </Card>
+  );
+}
+
 function UploadStep(props: {
   accounts: { id: string; name: string }[];
   accountId: string;
@@ -475,9 +513,6 @@ function UploadStep(props: {
   busy: boolean;
   error: string | null;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
-
   if (props.accounts.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-3 py-10 text-center">
@@ -488,12 +523,6 @@ function UploadStep(props: {
         </Button>
       </Card>
     );
-  }
-
-  function drop(event: DragEvent) {
-    event.preventDefault();
-    setDragging(false);
-    props.onFile(event.dataTransfer.files[0]);
   }
 
   return (
@@ -516,47 +545,12 @@ function UploadStep(props: {
           ]}
         />
       </div>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: drop target; the button inside is the keyboard path */}
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={drop}
-        className={cn(
-          "flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-4 py-10 text-center",
-          dragging ? "border-primary bg-primary/5" : "border-border",
-        )}
-      >
-        {props.busy ? (
-          <Loader2 className="size-8 animate-spin text-text-muted" aria-hidden />
-        ) : (
-          <FileUp className="size-8 text-text-muted" aria-hidden />
-        )}
-        <p className="text-sm">
-          {props.busy ? `${props.file?.name} wird analysiert …` : "CSV-Datei hierher ziehen oder auswählen"}
-        </p>
-        <input
-          ref={input}
-          type="file"
-          accept=".csv,.txt,text/csv,text/plain"
-          className="sr-only"
-          aria-label="CSV-Datei auswählen"
-          onChange={(e) => {
-            props.onFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <Button
-          variant="secondary"
-          disabled={props.busy || !props.accountId}
-          onClick={() => input.current?.click()}
-        >
-          Datei auswählen
-        </Button>
-        {!props.accountId && <p className="text-xs text-text-muted">Bitte zuerst ein Konto wählen.</p>}
-      </div>
+      <FileDrop
+        onFile={props.onFile}
+        fileName={props.file?.name}
+        busy={props.busy}
+        blockedReason={props.accountId ? undefined : "Bitte zuerst ein Konto wählen."}
+      />
       {props.error && <Alert tone="error">{props.error}</Alert>}
     </Card>
   );
@@ -614,7 +608,7 @@ function MappingTable(props: {
   );
 }
 
-function Count({ label, value, tone }: { label: string; value: number; tone?: "error" }) {
+export function Count({ label, value, tone }: { label: string; value: number; tone?: "error" }) {
   return (
     <div className="rounded-lg border border-border px-3 py-2">
       <p className="text-xs text-text-muted">{label}</p>

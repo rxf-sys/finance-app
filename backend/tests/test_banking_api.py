@@ -507,6 +507,19 @@ def test_sync_detects_and_matches_contracts(
     assert len(linked) == 3
 
 
+def test_sync_reports_a_large_booking(world: World, bank: FakeBank, db: Session, settings: Settings) -> None:
+    connection_id, _ = _linked(world, bank, db)
+    bank.transactions = [
+        *(tx(f"t{day}", "25.00", day, creditor={"name": f"Laden {day}"}) for day in range(10, 20)),
+        tx("big", "899.00", 1, creditor={"name": "Elektronik Muster"}),
+        tx("old", "899.00", 30, creditor={"name": "Elektronik Muster"}),
+    ]
+    _sync(db, bank, settings, connection_id)
+    notices = db.scalars(select(Notification)).all()
+    assert {n.title for n in notices} == {"Ungewöhnlich hohe Ausgabe: 899,00 EUR"}
+    assert len(notices) == 2  # one per member, the old booking is left out
+
+
 def test_expired_session_marks_connection_and_notifies_once(
     world: World, bank: FakeBank, db: Session, settings: Settings
 ) -> None:

@@ -72,7 +72,7 @@ flowchart TB
 | daily 03:17 UTC | remove expired sessions and challenges |
 | daily 03:47 UTC | remove finished jobs older than 14 days |
 | daily 03:30 Europe/Berlin | detect recurring payments as contract suggestions |
-| daily 06:05 Europe/Berlin | create notifications: cancellation deadlines, price changes, budget warnings, expiring bank consent, failed syncs |
+| daily 06:05 Europe/Berlin | create notifications: cancellation deadlines, price changes, budget warnings, expiring bank consent, unusually large bookings (also after every bank sync), failed syncs |
 
 ## Security
 
