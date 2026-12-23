@@ -46,6 +46,11 @@ export const budgetStatusQuery = (month: string) =>
     queryFn: async () => unwrap(await api.GET("/api/budgets/status", { params: { query: { month } } })),
   });
 
+export const investmentsQuery = queryOptions({
+  queryKey: ["investments"],
+  queryFn: async () => unwrap(await api.GET("/api/investments")),
+});
+
 export const availableQuery = queryOptions({
   queryKey: ["available"],
   queryFn: async () => unwrap(await api.GET("/api/available")),

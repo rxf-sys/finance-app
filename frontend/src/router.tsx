@@ -30,6 +30,7 @@ const ContractDetailPage = lazy(() =>
 const ContractsPage = lazy(() => import("@/routes/contracts").then((m) => ({ default: m.ContractsPage })));
 const DashboardPage = lazy(() => import("@/routes/dashboard").then((m) => ({ default: m.DashboardPage })));
 const ForecastPage = lazy(() => import("@/routes/forecast").then((m) => ({ default: m.ForecastPage })));
+const DepotPage = lazy(() => import("@/routes/depot").then((m) => ({ default: m.DepotPage })));
 const GoalsPage = lazy(() => import("@/routes/goals").then((m) => ({ default: m.GoalsPage })));
 const HouseholdPage = lazy(() => import("@/routes/household").then((m) => ({ default: m.HouseholdPage })));
 const ImportPage = lazy(() => import("@/routes/import").then((m) => ({ default: m.ImportPage })));
@@ -150,6 +151,7 @@ const forecastRoute = createRoute({
     return <ForecastPage months={parseForecastMonths(forecastRoute.useSearch().months)} />;
   },
 });
+const depotRoute = createRoute({ getParentRoute: () => appRoute, path: "/depot", component: DepotPage });
 const goalsRoute = createRoute({ getParentRoute: () => appRoute, path: "/goals", component: GoalsPage });
 const reportsRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -202,6 +204,7 @@ const routeTree = rootRoute.addChildren([
     budgetsRoute,
     forecastRoute,
     goalsRoute,
+    depotRoute,
     reportsRoute,
     bankRoute,
     categoriesRoute,

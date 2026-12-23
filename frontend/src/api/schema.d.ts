@@ -1010,6 +1010,45 @@ export interface paths {
         patch: operations["update_profile_api_imports_profiles__profile_id__patch"];
         trace?: never;
     };
+    "/api/investments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Positions
+         * @description Largest value first.
+         */
+        get: operations["list_positions_api_investments_get"];
+        put?: never;
+        /** Create Position */
+        post: operations["create_position_api_investments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/investments/{position_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Position */
+        delete: operations["delete_position_api_investments__position_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Position */
+        patch: operations["update_position_api_investments__position_id__patch"];
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -2448,6 +2487,11 @@ export interface components {
          * @enum {string}
          */
         ImportStatus: "completed" | "failed";
+        /**
+         * InvestmentKind
+         * @enum {string}
+         */
+        InvestmentKind: "stock" | "etf" | "fund" | "bond" | "crypto" | "other";
         /** InviteAcceptRequest */
         InviteAcceptRequest: {
             /** Display Name */
@@ -2713,6 +2757,94 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** PositionCreate */
+        PositionCreate: {
+            /**
+             * Invested Cents
+             * @description Paid in total, including fees
+             */
+            invested_cents: number;
+            kind: components["schemas"]["InvestmentKind"];
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Purchased On
+             * @description Not in the future
+             */
+            purchased_on?: string | null;
+            /** Quantity */
+            quantity: number | string;
+            /**
+             * Symbol
+             * @description ISIN, WKN or ticker
+             */
+            symbol?: string | null;
+            /**
+             * Value Cents
+             * @description Worth in total today; without it the position is worth what was paid
+             */
+            value_cents?: number | null;
+            /** @default shared */
+            visibility: components["schemas"]["AccountVisibility"];
+        };
+        /** PositionOut */
+        PositionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invested Cents */
+            invested_cents: number;
+            /** Is Mine */
+            is_mine: boolean;
+            kind: components["schemas"]["InvestmentKind"];
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Purchased On */
+            purchased_on: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Symbol */
+            symbol: string | null;
+            /** Value Cents */
+            value_cents: number;
+            /**
+             * Valued On
+             * Format: date
+             */
+            valued_on: string;
+            visibility: components["schemas"]["AccountVisibility"];
+        };
+        /**
+         * PositionUpdate
+         * @description Only the fields that are sent change; an explicit null clears the optional ones.
+         */
+        PositionUpdate: {
+            /** Invested Cents */
+            invested_cents?: number | null;
+            kind?: components["schemas"]["InvestmentKind"] | null;
+            /** Name */
+            name?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Purchased On */
+            purchased_on?: string | null;
+            /** Quantity */
+            quantity?: number | string | null;
+            /** Symbol */
+            symbol?: string | null;
+            /**
+             * Value Cents
+             * @description Sending it sets valued_on to today
+             */
+            value_cents?: number | null;
+            visibility?: components["schemas"]["AccountVisibility"] | null;
         };
         /** PresetOut */
         PresetOut: {
@@ -5737,6 +5869,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_positions_api_investments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_position_api_investments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_position_api_investments__position_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_position_api_investments__position_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: {
+                fa_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionOut"];
                 };
             };
             /** @description Validation Error */

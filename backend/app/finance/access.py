@@ -3,7 +3,8 @@
 An account is visible when it belongs to the member's household and is either shared or owned by
 the member. A transaction is visible iff its account is. A contract is visible when it belongs to the
 household and has no account or a visible one. A savings goal is visible when it is shared or owned
-by the member, and its account (if any) is visible. A category rule is visible when it has no
+by the member, and its account (if any) is visible. An investment position is visible when it is
+shared or owned by the member. A category rule is visible when it has no
 account condition or its account is visible. Anything else is reported as 404, never 403, so
 ids of hidden rows do not leak.
 """
@@ -21,6 +22,7 @@ from app.models import (
     CategoryRule,
     Contract,
     HouseholdMember,
+    InvestmentPosition,
     SavingsGoal,
     Transaction,
 )
@@ -98,6 +100,27 @@ def get_visible_goal(db: Session, member: MemberContext, goal_id: uuid.UUID) -> 
     if goal is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Savings goal not found")
     return goal
+
+
+def visible_position_clause(member: MemberContext) -> ColumnElement[bool]:
+    return and_(
+        InvestmentPosition.household_id == member.household.id,
+        or_(
+            InvestmentPosition.visibility == AccountVisibility.SHARED,
+            InvestmentPosition.owner_user_id == member.user.id,
+        ),
+    )
+
+
+def get_visible_position(db: Session, member: MemberContext, position_id: uuid.UUID) -> InvestmentPosition:
+    position = db.scalar(
+        select(InvestmentPosition).where(
+            InvestmentPosition.id == position_id, visible_position_clause(member)
+        )
+    )
+    if position is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Investment position not found")
+    return position
 
 
 def visible_rule_clause(member: MemberContext) -> ColumnElement[bool]:

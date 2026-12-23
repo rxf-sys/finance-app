@@ -10,6 +10,8 @@ export type Passkey = components["schemas"]["Passkey"];
 
 type Schemas = components["schemas"];
 export type Account = Schemas["AccountOut"];
+export type InvestmentKind = Schemas["InvestmentKind"];
+export type InvestmentPosition = Schemas["PositionOut"];
 export type AccountInput = Schemas["AccountCreate"];
 export type AccountKind = Account["kind"];
 export type AccountVisibility = Account["visibility"];

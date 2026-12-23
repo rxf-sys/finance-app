@@ -1,6 +1,7 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  ChartCandlestick,
   Ellipsis,
   FileText,
   Landmark,
@@ -49,6 +50,7 @@ const SIDEBAR_SECTIONS: { title: string; items: NavItem[] }[] = [
       { to: "/budgets", label: "Budgets", icon: PiggyBank },
       { to: "/forecast", label: "Prognose", icon: TrendingUp },
       { to: "/goals", label: "Sparziele", icon: Target },
+      { to: "/depot", label: "Depot", icon: ChartCandlestick },
       { to: "/reports", label: "Berichte", icon: LineChart },
     ],
   },
@@ -83,6 +85,7 @@ const MORE_PATHS = [
   "/budgets",
   "/forecast",
   "/goals",
+  "/depot",
   "/reports",
   "/bank",
   "/import",
