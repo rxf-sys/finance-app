@@ -46,6 +46,11 @@ export const budgetStatusQuery = (month: string) =>
     queryFn: async () => unwrap(await api.GET("/api/budgets/status", { params: { query: { month } } })),
   });
 
+export const investmentsQuery = queryOptions({
+  queryKey: ["investments"],
+  queryFn: async () => unwrap(await api.GET("/api/investments")),
+});
+
 export const availableQuery = queryOptions({
   queryKey: ["available"],
   queryFn: async () => unwrap(await api.GET("/api/available")),
@@ -67,7 +72,7 @@ export const unreadCountQuery = queryOptions({
 /** Contracts feed 'frei verfügbar' and the notifications, so they are refreshed together. */
 export function invalidateContracts(queryClient: QueryClient): Promise<unknown> {
   return Promise.all(
-    ["contracts", "available", "notifications"].map((key) =>
+    ["contracts", "available", "notifications", "savings-potential"].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key] }),
     ),
   );
@@ -82,6 +87,11 @@ export const forecastQuery = (months: 1 | 2 | 3) =>
     queryKey: ["forecast", months],
     queryFn: async () => unwrap(await api.GET("/api/forecast", { params: { query: { months } } })),
   });
+
+export const savingsPotentialQuery = queryOptions({
+  queryKey: ["savings-potential"],
+  queryFn: async () => unwrap(await api.GET("/api/savings-potential")),
+});
 
 export const goalsQuery = (includeArchived: boolean) =>
   queryOptions({

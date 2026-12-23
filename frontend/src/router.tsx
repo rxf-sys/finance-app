@@ -30,11 +30,16 @@ const ContractDetailPage = lazy(() =>
 const ContractsPage = lazy(() => import("@/routes/contracts").then((m) => ({ default: m.ContractsPage })));
 const DashboardPage = lazy(() => import("@/routes/dashboard").then((m) => ({ default: m.DashboardPage })));
 const ForecastPage = lazy(() => import("@/routes/forecast").then((m) => ({ default: m.ForecastPage })));
+const DepotPage = lazy(() => import("@/routes/depot").then((m) => ({ default: m.DepotPage })));
 const GoalsPage = lazy(() => import("@/routes/goals").then((m) => ({ default: m.GoalsPage })));
 const HouseholdPage = lazy(() => import("@/routes/household").then((m) => ({ default: m.HouseholdPage })));
 const ImportPage = lazy(() => import("@/routes/import").then((m) => ({ default: m.ImportPage })));
+const ImportOrynthiaPage = lazy(() =>
+  import("@/routes/import-orynthia").then((m) => ({ default: m.ImportOrynthiaPage })),
+);
 const MorePage = lazy(() => import("@/routes/more").then((m) => ({ default: m.MorePage })));
 const ReportsPage = lazy(() => import("@/routes/reports").then((m) => ({ default: m.ReportsPage })));
+const SavingsPage = lazy(() => import("@/routes/savings").then((m) => ({ default: m.SavingsPage })));
 const SecurityPage = lazy(() => import("@/routes/security").then((m) => ({ default: m.SecurityPage })));
 const TransactionsPage = lazy(() =>
   import("@/routes/transactions").then((m) => ({ default: m.TransactionsPage })),
@@ -150,7 +155,13 @@ const forecastRoute = createRoute({
     return <ForecastPage months={parseForecastMonths(forecastRoute.useSearch().months)} />;
   },
 });
+const depotRoute = createRoute({ getParentRoute: () => appRoute, path: "/depot", component: DepotPage });
 const goalsRoute = createRoute({ getParentRoute: () => appRoute, path: "/goals", component: GoalsPage });
+const savingsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/savings",
+  component: SavingsPage,
+});
 const reportsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/reports",
@@ -177,6 +188,11 @@ const importRoute = createRoute({
     return <ImportPage account={importRoute.useSearch().account} />;
   },
 });
+const importOrynthiaRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/import/orynthia",
+  component: ImportOrynthiaPage,
+});
 const moreRoute = createRoute({ getParentRoute: () => appRoute, path: "/more", component: MorePage });
 const householdRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -202,10 +218,13 @@ const routeTree = rootRoute.addChildren([
     budgetsRoute,
     forecastRoute,
     goalsRoute,
+    depotRoute,
+    savingsRoute,
     reportsRoute,
     bankRoute,
     categoriesRoute,
     importRoute,
+    importOrynthiaRoute,
     moreRoute,
     householdRoute,
     securityRoute,

@@ -32,7 +32,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run ruff check .
       - run: uv run mypy app tests
-      - run: uv run pytest
+      - run: uv run pytest --cov
       - name: OpenAPI schema in the frontend is up to date
         env:
           FA_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= # dummy, only needed to load settings
@@ -62,7 +62,7 @@ jobs:
           pnpm api:types
           git diff --exit-code -- src/api/schema.d.ts
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm test --coverage
       - run: pnpm build
 
   browser:

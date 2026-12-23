@@ -14,6 +14,34 @@
             ],
             "title": "Iban"
           },
+          "installment_cents": {
+            "anyOf": [
+              {
+                "description": "Loans only: monthly payment",
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment Cents"
+          },
+          "interest_rate_bp": {
+            "anyOf": [
+              {
+                "description": "Loans only: yearly, 345 = 3.45 %",
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Bp"
+          },
           "kind": {
             "$ref": "#/components/schemas/AccountKind"
           },
@@ -48,6 +76,7 @@
           "credit_card",
           "savings",
           "cash",
+          "loan",
           "other"
         ],
         "title": "AccountKind",
@@ -82,6 +111,28 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "installment_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment Cents"
+          },
+          "interest_rate_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Bp"
           },
           "is_archived": {
             "title": "Is Archived",
@@ -126,6 +177,17 @@
             ],
             "title": "Owner User Id"
           },
+          "payoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoanPayoff"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimate for a loan; null when a value is missing or the payment only covers interest"
+          },
           "transaction_count": {
             "title": "Transaction Count",
             "type": "integer"
@@ -148,7 +210,10 @@
           "is_mine",
           "transaction_count",
           "last_booking_date",
-          "bank_linked"
+          "bank_linked",
+          "interest_rate_bp",
+          "installment_cents",
+          "payoff"
         ],
         "title": "AccountOut",
         "type": "object"
@@ -165,6 +230,34 @@
               }
             ],
             "title": "Iban"
+          },
+          "installment_cents": {
+            "anyOf": [
+              {
+                "description": "Loans only: monthly payment",
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment Cents"
+          },
+          "interest_rate_bp": {
+            "anyOf": [
+              {
+                "description": "Loans only: yearly, 345 = 3.45 %",
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest Rate Bp"
           },
           "is_archived": {
             "anyOf": [
@@ -2392,6 +2485,65 @@
         "title": "DashboardOut",
         "type": "object"
       },
+      "ExpensiveCategoryOut": {
+        "properties": {
+          "category_id": {
+            "format": "uuid",
+            "title": "Category Id",
+            "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "current_cents": {
+            "title": "Current Cents",
+            "type": "integer"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "over_cents": {
+            "title": "Over Cents",
+            "type": "integer"
+          },
+          "usual_cents": {
+            "description": "Median month, without contract payments",
+            "title": "Usual Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category_id",
+          "name",
+          "icon",
+          "color",
+          "usual_cents",
+          "current_cents",
+          "over_cents"
+        ],
+        "title": "ExpensiveCategoryOut",
+        "type": "object"
+      },
       "ForecastAssumptions": {
         "description": "Baselines are medians over the complete months used; both are positive magnitudes.",
         "properties": {
@@ -3185,6 +3337,18 @@
         "title": "ImportStatus",
         "type": "string"
       },
+      "InvestmentKind": {
+        "enum": [
+          "stock",
+          "etf",
+          "fund",
+          "bond",
+          "crypto",
+          "other"
+        ],
+        "title": "InvestmentKind",
+        "type": "string"
+      },
       "InviteAcceptRequest": {
         "properties": {
           "display_name": {
@@ -3444,6 +3608,31 @@
         "title": "LinkedAccountOut",
         "type": "object"
       },
+      "LoanPayoff": {
+        "properties": {
+          "interest_cents": {
+            "description": "Interest still to be paid",
+            "title": "Interest Cents",
+            "type": "integer"
+          },
+          "month": {
+            "description": "Month of the last payment, YYYY-MM",
+            "title": "Month",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "months",
+          "month",
+          "interest_cents"
+        ],
+        "title": "LoanPayoff",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -3681,7 +3870,8 @@
           "price_change",
           "budget_warning",
           "consent_expiry",
-          "sync_failed"
+          "sync_failed",
+          "large_booking"
         ],
         "title": "NotificationKind",
         "type": "string"
@@ -3856,6 +4046,310 @@
           "new_password"
         ],
         "title": "PasswordChangeRequest",
+        "type": "object"
+      },
+      "PositionCreate": {
+        "properties": {
+          "invested_cents": {
+            "description": "Paid in total, including fees",
+            "maximum": 10000000000000.0,
+            "minimum": 0.0,
+            "title": "Invested Cents",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InvestmentKind"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "purchased_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Not in the future",
+            "title": "Purchased On"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISIN, WKN or ticker",
+            "title": "Symbol"
+          },
+          "value_cents": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Worth in total today; without it the position is worth what was paid",
+            "title": "Value Cents"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/AccountVisibility",
+            "default": "shared"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "quantity",
+          "invested_cents"
+        ],
+        "title": "PositionCreate",
+        "type": "object"
+      },
+      "PositionOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "invested_cents": {
+            "title": "Invested Cents",
+            "type": "integer"
+          },
+          "is_mine": {
+            "title": "Is Mine",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InvestmentKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "purchased_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased On"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "value_cents": {
+            "title": "Value Cents",
+            "type": "integer"
+          },
+          "valued_on": {
+            "format": "date",
+            "title": "Valued On",
+            "type": "string"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/AccountVisibility"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "symbol",
+          "kind",
+          "quantity",
+          "invested_cents",
+          "value_cents",
+          "valued_on",
+          "purchased_on",
+          "note",
+          "visibility",
+          "is_mine"
+        ],
+        "title": "PositionOut",
+        "type": "object"
+      },
+      "PositionUpdate": {
+        "description": "Only the fields that are sent change; an explicit null clears the optional ones.",
+        "properties": {
+          "invested_cents": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invested Cents"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestmentKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "purchased_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased On"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "value_cents": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sending it sets valued_on to today",
+            "title": "Value Cents"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountVisibility"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PositionUpdate",
         "type": "object"
       },
       "PresetOut": {
@@ -4089,6 +4583,51 @@
           "acknowledged_at"
         ],
         "title": "PriceChangeOut",
+        "type": "object"
+      },
+      "PriceIncreaseOut": {
+        "properties": {
+          "contract_id": {
+            "format": "uuid",
+            "title": "Contract Id",
+            "type": "string"
+          },
+          "extra_yearly_cents": {
+            "title": "Extra Yearly Cents",
+            "type": "integer"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/ContractInterval"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "new_cents": {
+            "title": "New Cents",
+            "type": "integer"
+          },
+          "old_cents": {
+            "description": "Cost per payment before the first change of the last 12 months",
+            "title": "Old Cents",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_id",
+          "name",
+          "interval",
+          "old_cents",
+          "new_cents",
+          "since",
+          "extra_yearly_cents"
+        ],
+        "title": "PriceIncreaseOut",
         "type": "object"
       },
       "ProfileCreate": {
@@ -4579,6 +5118,54 @@
         "title": "RulesApplied",
         "type": "object"
       },
+      "SavingsPotentialOut": {
+        "properties": {
+          "expensive_categories": {
+            "items": {
+              "$ref": "#/components/schemas/ExpensiveCategoryOut"
+            },
+            "title": "Expensive Categories",
+            "type": "array"
+          },
+          "price_increases": {
+            "items": {
+              "$ref": "#/components/schemas/PriceIncreaseOut"
+            },
+            "title": "Price Increases",
+            "type": "array"
+          },
+          "price_increases_yearly_cents": {
+            "title": "Price Increases Yearly Cents",
+            "type": "integer"
+          },
+          "subscriptions": {
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionCost"
+            },
+            "title": "Subscriptions",
+            "type": "array"
+          },
+          "subscriptions_yearly_cents": {
+            "title": "Subscriptions Yearly Cents",
+            "type": "integer"
+          },
+          "usual_months": {
+            "description": "Complete months behind the usual amount; 0 to 6",
+            "title": "Usual Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subscriptions",
+          "subscriptions_yearly_cents",
+          "price_increases",
+          "price_increases_yearly_cents",
+          "expensive_categories",
+          "usual_months"
+        ],
+        "title": "SavingsPotentialOut",
+        "type": "object"
+      },
       "SplitIn": {
         "properties": {
           "amount_cents": {
@@ -4665,6 +5252,56 @@
           "note"
         ],
         "title": "SplitOut",
+        "type": "object"
+      },
+      "SubscriptionCost": {
+        "properties": {
+          "cancellation_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Deadline"
+          },
+          "contract_id": {
+            "format": "uuid",
+            "title": "Contract Id",
+            "type": "string"
+          },
+          "last_payment_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Payment Date"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "yearly_cost_cents": {
+            "title": "Yearly Cost Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contract_id",
+          "name",
+          "yearly_cost_cents",
+          "last_payment_date",
+          "cancellation_deadline"
+        ],
+        "title": "SubscriptionCost",
         "type": "object"
       },
       "SubscriptionIn": {
@@ -5869,6 +6506,227 @@
           "endpoint"
         ],
         "title": "UnsubscribeIn",
+        "type": "object"
+      },
+      "V1AccountMapping": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/V1AccountRef"
+          }
+        },
+        "required": [
+          "source",
+          "account_id"
+        ],
+        "title": "V1AccountMapping",
+        "type": "object"
+      },
+      "V1AccountRef": {
+        "description": "An account as the export of Orynthia v1 names it.",
+        "properties": {
+          "bank": {
+            "title": "Bank",
+            "type": "string"
+          },
+          "iban": {
+            "title": "Iban",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bank",
+          "iban"
+        ],
+        "title": "V1AccountRef",
+        "type": "object"
+      },
+      "V1AnalyzeAccount": {
+        "properties": {
+          "first_date": {
+            "format": "date",
+            "title": "First Date",
+            "type": "string"
+          },
+          "last_date": {
+            "format": "date",
+            "title": "Last Date",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/V1AccountRef"
+          },
+          "suggested_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Account Id"
+          },
+          "sum_cents": {
+            "title": "Sum Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "rows",
+          "sum_cents",
+          "first_date",
+          "last_date",
+          "suggested_account_id"
+        ],
+        "title": "V1AnalyzeAccount",
+        "type": "object"
+      },
+      "V1AnalyzeCategory": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "suggested_category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Category Id"
+          }
+        },
+        "required": [
+          "name",
+          "rows",
+          "suggested_category_id"
+        ],
+        "title": "V1AnalyzeCategory",
+        "type": "object"
+      },
+      "V1AnalyzeOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/V1AnalyzeAccount"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/V1AnalyzeCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowErrorOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "errors_total": {
+            "title": "Errors Total",
+            "type": "integer"
+          },
+          "rows_total": {
+            "title": "Rows Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows_total",
+          "errors_total",
+          "errors",
+          "accounts",
+          "categories"
+        ],
+        "title": "V1AnalyzeOut",
+        "type": "object"
+      },
+      "V1CategoryMapping": {
+        "properties": {
+          "category_id": {
+            "format": "uuid",
+            "title": "Category Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category_id"
+        ],
+        "title": "V1CategoryMapping",
+        "type": "object"
+      },
+      "V1ImportRequest": {
+        "properties": {
+          "accounts": {
+            "description": "Accounts that are not listed are left out",
+            "items": {
+              "$ref": "#/components/schemas/V1AccountMapping"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Accounts",
+            "type": "array"
+          },
+          "categories": {
+            "description": "Bookings of other categories go through the rules",
+            "items": {
+              "$ref": "#/components/schemas/V1CategoryMapping"
+            },
+            "maxItems": 1000,
+            "title": "Categories",
+            "type": "array"
+          },
+          "content_base64": {
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_base64",
+          "filename",
+          "accounts"
+        ],
+        "title": "V1ImportRequest",
         "type": "object"
       },
       "ValidationError": {
@@ -9744,6 +10602,130 @@
         ]
       }
     },
+    "/api/imports/orynthia": {
+      "post": {
+        "description": "Import all mapped accounts of an Orynthia v1 export in one go: everything or nothing.",
+        "operationId": "commit_orynthia_api_imports_orynthia_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportRunOut"
+                  },
+                  "title": "Response Commit Orynthia Api Imports Orynthia Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commit Orynthia",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/imports/orynthia/analyze": {
+      "post": {
+        "description": "Which accounts and categories an Orynthia v1 export contains, with a suggested mapping.",
+        "operationId": "analyze_orynthia_api_imports_orynthia_analyze_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1AnalyzeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyze Orynthia",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
     "/api/imports/presets": {
       "get": {
         "operationId": "list_presets_api_imports_presets_get",
@@ -10082,6 +11064,236 @@
         "summary": "Update Profile",
         "tags": [
           "imports"
+        ]
+      }
+    },
+    "/api/investments": {
+      "get": {
+        "description": "Largest value first.",
+        "operationId": "list_positions_api_investments_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PositionOut"
+                  },
+                  "title": "Response List Positions Api Investments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Positions",
+        "tags": [
+          "investments"
+        ]
+      },
+      "post": {
+        "operationId": "create_position_api_investments_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Position",
+        "tags": [
+          "investments"
+        ]
+      }
+    },
+    "/api/investments/{position_id}": {
+      "delete": {
+        "operationId": "delete_position_api_investments__position_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Position Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Position",
+        "tags": [
+          "investments"
+        ]
+      },
+      "patch": {
+        "operationId": "update_position_api_investments__position_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Position Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Position",
+        "tags": [
+          "investments"
         ]
       }
     },
@@ -11378,6 +12590,55 @@
         "summary": "Delete Contribution",
         "tags": [
           "savings goals"
+        ]
+      }
+    },
+    "/api/savings-potential": {
+      "get": {
+        "operationId": "get_savings_potential_api_savings_potential_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsPotentialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Savings Potential",
+        "tags": [
+          "savings-potential"
         ]
       }
     },

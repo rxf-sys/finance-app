@@ -11,7 +11,9 @@ from app.api.common import conflict_on_duplicate
 from app.deps import CurrentMember, DbDep, MemberContext, SettingsDep
 from app.finance import reporting
 from app.finance.access import get_visible_account
-from app.models import Account, AccountVisibility
+from app.finance.contracts import today_berlin
+from app.finance.loans import Payoff, project_payoff
+from app.models import Account, AccountKind, AccountVisibility
 from app.sessions import audit
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
@@ -19,8 +21,22 @@ router = APIRouter(prefix="/accounts", tags=["accounts"])
 DUPLICATE_IBAN = "An account with this IBAN already exists"
 
 
+def _payoff(account: Account, balance_cents: int) -> Payoff | None:
+    if account.interest_rate_bp is None or account.installment_cents is None or balance_cents >= 0:
+        return None
+    return project_payoff(-balance_cents, account.interest_rate_bp, account.installment_cents, today_berlin())
+
+
+def _clear_loan_terms(account: Account) -> None:
+    """Interest and payment only mean something for a loan; drop them for any other kind."""
+    if account.kind is not AccountKind.LOAN:
+        account.interest_rate_bp = None
+        account.installment_cents = None
+
+
 def _out(stats: reporting.AccountStats, member: MemberContext) -> schemas.AccountOut:
     account = stats.account
+    payoff = _payoff(account, stats.balance_cents)
     return schemas.AccountOut(
         id=account.id,
         name=account.name,
@@ -36,6 +52,9 @@ def _out(stats: reporting.AccountStats, member: MemberContext) -> schemas.Accoun
         transaction_count=stats.transaction_count,
         last_booking_date=stats.last_booking_date,
         bank_linked=account.bank_connection_id is not None,
+        interest_rate_bp=account.interest_rate_bp,
+        installment_cents=account.installment_cents,
+        payoff=schemas.LoanPayoff.model_validate(payoff, from_attributes=True) if payoff else None,
     )
 
 
@@ -67,7 +86,10 @@ def create_account(
         currency="EUR",
         opening_balance_cents=body.opening_balance_cents,
         is_archived=False,
+        interest_rate_bp=body.interest_rate_bp,
+        installment_cents=body.installment_cents,
     )
+    _clear_loan_terms(account)
     with conflict_on_duplicate(db, DUPLICATE_IBAN):
         db.add(account)
     audit(db, request, settings, "account_created", member.user, account_id=str(account.id))
@@ -88,6 +110,10 @@ def update_account(
                 setattr(account, name, getattr(body, name))
         if "iban" in fields:
             account.iban = body.iban
+        for name in ("interest_rate_bp", "installment_cents"):
+            if name in fields:
+                setattr(account, name, getattr(body, name))
+        _clear_loan_terms(account)
     return _single(db, member, account.id)
 
 

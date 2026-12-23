@@ -37,10 +37,18 @@ In this order. No real bank data before step 3 is complete.
 
 ## Phase 4: parity with Orynthia v1
 
-- Import the finance data of Orynthia v1 (export there, CSV import here). Moves before 1.0 if 1.0 is to
-  replace v1 completely.
-- Alerts for unusually large bookings, loan accounts, investment tracking (depot), savings potential.
-- Coverage gate in CI.
+- Done: import of the bookings and categories of Orynthia v1 from its CSV export, under Import. That export
+  holds nothing else: contracts, budgets, savings goals, notes, tags and depot positions are entered again
+  by hand (contracts are detected from the bookings).
+- Done: notice for unusually large expenses (at least 200 € and five times the usual amount on that account,
+  without transfers and contract payments).
+- Done: savings potential (subscriptions per year, price increases, categories above their usual month).
+  Without the comparison with market averages from v1, because they were hard-coded and go stale.
+- Done: loan accounts (remaining debt, interest rate and monthly payment, estimated end and remaining
+  interest).
+- Done: investment tracking (depot). Positions and their values are entered by hand, as in v1; no prices
+  are fetched, and the depot does not count for the net worth on the dashboard yet.
+- Done: coverage gate in CI (backend as a whole, frontend logic in `src/lib`).
 - Done: browser tests for the main flows (login, bookings, CSV import, budgets, private accounts, and
   every page on desktop and phone).
 

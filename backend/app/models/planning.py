@@ -72,6 +72,7 @@ class NotificationKind(enum.StrEnum):
     BUDGET_WARNING = "budget_warning"
     CONSENT_EXPIRY = "consent_expiry"
     SYNC_FAILED = "sync_failed"
+    LARGE_BOOKING = "large_booking"
 
 
 class Contract(UUIDPrimaryKey, CreatedAt, Base):

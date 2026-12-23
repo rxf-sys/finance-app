@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { ACCOUNT_KIND_LABEL, VISIBILITY_LABEL } from "@/lib/accounts";
+import { ACCOUNT_KIND_LABEL, formatRateInput, parseRateInput, VISIBILITY_LABEL } from "@/lib/accounts";
 import { formatMoneyInput, parseMoneyInput } from "@/lib/money";
 
 const KIND_OPTIONS = (Object.keys(ACCOUNT_KIND_LABEL) as AccountKind[]).map((value) => ({
@@ -49,10 +49,29 @@ function AccountForm({
   const [name, setName] = useState(account?.name ?? "");
   const [kind, setKind] = useState<AccountKind>(account?.kind ?? "giro");
   const [iban, setIban] = useState(account?.iban ?? "");
-  const [opening, setOpening] = useState(formatMoneyInput(account?.opening_balance_cents ?? 0));
+  const [opening, setOpening] = useState(() => {
+    const cents = account?.opening_balance_cents ?? 0;
+    return formatMoneyInput(account?.kind === "loan" ? Math.abs(cents) : cents);
+  });
+  const [rate, setRate] = useState(
+    account?.interest_rate_bp == null ? "" : formatRateInput(account.interest_rate_bp),
+  );
+  const [installment, setInstallment] = useState(
+    account?.installment_cents == null ? "" : formatMoneyInput(account.installment_cents),
+  );
   const [visibility, setVisibility] = useState<AccountVisibility>(account?.visibility ?? "shared");
 
-  const openingCents = parseMoneyInput(opening);
+  const isLoan = kind === "loan";
+  const parsedOpening = parseMoneyInput(opening);
+  // A debt is typed in as a plain amount and stored as a negative balance.
+  const openingCents = isLoan && parsedOpening !== null ? 0 - Math.abs(parsedOpening) : parsedOpening;
+  const rateBp = parseRateInput(rate);
+  const installmentCents = parseMoneyInput(installment);
+  const termsValid =
+    !isLoan ||
+    ((rate.trim() === "" || rateBp !== null) &&
+      (installment.trim() === "" || (installmentCents !== null && installmentCents > 0)));
+  const valid = openingCents !== null && name.trim() !== "" && termsValid;
 
   const save = useMutation({
     mutationFn: async () => {
@@ -62,6 +81,8 @@ function AccountForm({
         visibility,
         iban: iban.trim() || null,
         opening_balance_cents: openingCents ?? 0,
+        interest_rate_bp: isLoan ? rateBp : null,
+        installment_cents: isLoan ? installmentCents : null,
       };
       if (account) {
         return unwrap(
@@ -82,7 +103,7 @@ function AccountForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (openingCents === null || !name.trim()) return;
+    if (!valid) return;
     save.mutate();
   }
 
@@ -118,12 +139,30 @@ function AccountForm({
         placeholder="DE00 0000 0000 0000 0000 00"
       />
       <MoneyInput
-        label="Anfangssaldo"
+        label={isLoan ? "Restschuld" : "Anfangssaldo"}
         value={opening}
         onChange={setOpening}
-        hint="Kontostand vor der ersten erfassten Buchung."
+        hint={
+          isLoan
+            ? "Vor der ersten erfassten Buchung auf diesem Konto."
+            : "Kontostand vor der ersten erfassten Buchung."
+        }
         required
       />
+      {isLoan && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Sollzins pro Jahr in % (optional)"
+            value={rate}
+            onChange={(e) => setRate(e.target.value)}
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="3,45"
+            aria-invalid={rate.trim() !== "" && rateBp === null}
+          />
+          <MoneyInput label="Monatliche Rate (optional)" value={installment} onChange={setInstallment} />
+        </div>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor="account-visibility">Sichtbarkeit</Label>
         <Select
@@ -138,7 +177,7 @@ function AccountForm({
         <Button type="button" variant="secondary" onClick={onDone}>
           Abbrechen
         </Button>
-        <Button type="submit" disabled={save.isPending || openingCents === null || !name.trim()}>
+        <Button type="submit" disabled={save.isPending || !valid}>
           {account ? "Speichern" : "Konto anlegen"}
         </Button>
       </div>
