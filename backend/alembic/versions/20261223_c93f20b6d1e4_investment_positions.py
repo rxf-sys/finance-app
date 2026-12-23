@@ -1,7 +1,7 @@
 """investment positions
 
 Revision ID: c93f20b6d1e4
-Revises: 0e1dedbd7b3d
+Revises: a41d7c25e8f0
 Create Date: 2026-12-23 04:00:00.000000
 
 """
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = 'c93f20b6d1e4'
-down_revision: Union[str, Sequence[str], None] = '0e1dedbd7b3d'
+down_revision: Union[str, Sequence[str], None] = 'a41d7c25e8f0'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -74,7 +74,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   server: {
-    proxy: { "/api": "http://localhost:8000" },
+    // Also used by `vite preview`. The browser tests point it at an API of their own.
+    proxy: { "/api": process.env.API_URL ?? "http://localhost:8000" },
   },
   test: {
     environment: "node",
