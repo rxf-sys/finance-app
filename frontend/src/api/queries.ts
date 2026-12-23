@@ -125,6 +125,7 @@ export function invalidateLedger(queryClient: QueryClient): Promise<unknown> {
       "forecast",
       "goals",
       "reports",
+      "savings-potential",
     ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
   );
 }

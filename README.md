@@ -10,7 +10,8 @@ several members. Runs as a Docker Compose stack, published through Cloudflare Tu
   tags, transfer pairing
 - **Bank sync** through Enable Banking (optional)
 - **Contracts:** detection of recurring payments, cancellation deadlines and letters
-- **Planning:** budgets, "frei verfügbar", forecast for 1 to 3 months, savings goals
+- **Planning:** budgets, "frei verfügbar", forecast for 1 to 3 months, savings goals,
+  savings potential
 - **Reports** by year and category, export as CSV or Excel
 - **Notifications** in the app and by Web Push (optional), with quiet hours at night
 - **Household:** several members by invite, shared or private accounts

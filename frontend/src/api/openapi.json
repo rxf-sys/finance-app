@@ -2392,6 +2392,65 @@
         "title": "DashboardOut",
         "type": "object"
       },
+      "ExpensiveCategoryOut": {
+        "properties": {
+          "category_id": {
+            "format": "uuid",
+            "title": "Category Id",
+            "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "current_cents": {
+            "title": "Current Cents",
+            "type": "integer"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "over_cents": {
+            "title": "Over Cents",
+            "type": "integer"
+          },
+          "usual_cents": {
+            "description": "Median month, without contract payments",
+            "title": "Usual Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category_id",
+          "name",
+          "icon",
+          "color",
+          "usual_cents",
+          "current_cents",
+          "over_cents"
+        ],
+        "title": "ExpensiveCategoryOut",
+        "type": "object"
+      },
       "ForecastAssumptions": {
         "description": "Baselines are medians over the complete months used; both are positive magnitudes.",
         "properties": {
@@ -4092,6 +4151,51 @@
         "title": "PriceChangeOut",
         "type": "object"
       },
+      "PriceIncreaseOut": {
+        "properties": {
+          "contract_id": {
+            "format": "uuid",
+            "title": "Contract Id",
+            "type": "string"
+          },
+          "extra_yearly_cents": {
+            "title": "Extra Yearly Cents",
+            "type": "integer"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/ContractInterval"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "new_cents": {
+            "title": "New Cents",
+            "type": "integer"
+          },
+          "old_cents": {
+            "description": "Cost per payment before the first change of the last 12 months",
+            "title": "Old Cents",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_id",
+          "name",
+          "interval",
+          "old_cents",
+          "new_cents",
+          "since",
+          "extra_yearly_cents"
+        ],
+        "title": "PriceIncreaseOut",
+        "type": "object"
+      },
       "ProfileCreate": {
         "properties": {
           "format": {
@@ -4580,6 +4684,54 @@
         "title": "RulesApplied",
         "type": "object"
       },
+      "SavingsPotentialOut": {
+        "properties": {
+          "expensive_categories": {
+            "items": {
+              "$ref": "#/components/schemas/ExpensiveCategoryOut"
+            },
+            "title": "Expensive Categories",
+            "type": "array"
+          },
+          "price_increases": {
+            "items": {
+              "$ref": "#/components/schemas/PriceIncreaseOut"
+            },
+            "title": "Price Increases",
+            "type": "array"
+          },
+          "price_increases_yearly_cents": {
+            "title": "Price Increases Yearly Cents",
+            "type": "integer"
+          },
+          "subscriptions": {
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionCost"
+            },
+            "title": "Subscriptions",
+            "type": "array"
+          },
+          "subscriptions_yearly_cents": {
+            "title": "Subscriptions Yearly Cents",
+            "type": "integer"
+          },
+          "usual_months": {
+            "description": "Complete months behind the usual amount; 0 to 6",
+            "title": "Usual Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subscriptions",
+          "subscriptions_yearly_cents",
+          "price_increases",
+          "price_increases_yearly_cents",
+          "expensive_categories",
+          "usual_months"
+        ],
+        "title": "SavingsPotentialOut",
+        "type": "object"
+      },
       "SplitIn": {
         "properties": {
           "amount_cents": {
@@ -4666,6 +4818,56 @@
           "note"
         ],
         "title": "SplitOut",
+        "type": "object"
+      },
+      "SubscriptionCost": {
+        "properties": {
+          "cancellation_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Deadline"
+          },
+          "contract_id": {
+            "format": "uuid",
+            "title": "Contract Id",
+            "type": "string"
+          },
+          "last_payment_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Payment Date"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "yearly_cost_cents": {
+            "title": "Yearly Cost Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contract_id",
+          "name",
+          "yearly_cost_cents",
+          "last_payment_date",
+          "cancellation_deadline"
+        ],
+        "title": "SubscriptionCost",
         "type": "object"
       },
       "SubscriptionIn": {
@@ -11724,6 +11926,55 @@
         "summary": "Delete Contribution",
         "tags": [
           "savings goals"
+        ]
+      }
+    },
+    "/api/savings-potential": {
+      "get": {
+        "operationId": "get_savings_potential_api_savings_potential_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "fa_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fa Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsPotentialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Savings Potential",
+        "tags": [
+          "savings-potential"
         ]
       }
     },
