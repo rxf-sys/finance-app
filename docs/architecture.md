@@ -67,6 +67,7 @@ flowchart TB
 | Schedule | Job |
 |---|---|
 | hourly at :23 | sync bank connections whose last sync is older than 6 h |
+| every 5 minutes | call the monitoring service, if configured; it raises the alarm when the calls stop |
 | every 2 minutes | dispatch Web Push for new notifications (outbox `push_handled_at`) |
 | daily 03:17 UTC | remove expired sessions and challenges |
 | daily 03:47 UTC | remove finished jobs older than 14 days |

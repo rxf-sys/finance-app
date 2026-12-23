@@ -7,6 +7,8 @@ SNAPSHOT="${1:-latest}"
 CHECK_DB="finance_restore_check"
 PGPASSWORD="$(cat "${PGPASSWORD_FILE:?PGPASSWORD_FILE is required}")"
 export PGPASSWORD
+# Backup and restore check may overlap: wait for the other one instead of failing.
+restic() { command restic --retry-lock 10m "$@"; }
 
 cleanup() { dropdb --if-exists "$CHECK_DB"; }
 trap cleanup EXIT
@@ -26,3 +28,4 @@ if [ -z "$revision" ] || [ "$users" -eq 0 ]; then
   exit 1
 fi
 echo "Restore check OK: migration ${revision}, ${users} users, ${transactions} transactions"
+ping.sh "${RESTORE_CHECK_PING_URL:-}"

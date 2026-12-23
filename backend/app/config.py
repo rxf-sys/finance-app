@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # "mailto:..." or "https://..."; defaults to the public origin when that is https.
     vapid_subject: str | None = None
 
+    # Called every 5 minutes by the worker. A monitoring service raises the alarm when the calls stop.
+    worker_ping_url: str | None = None
+
     @property
     def resolved_vapid_subject(self) -> str | None:
         if self.vapid_subject:
@@ -86,6 +89,12 @@ class Settings(BaseSettings):
     def _check_vapid_subject(self) -> Self:
         if self.vapid_subject and not self.vapid_subject.startswith(("mailto:", "https://")):
             raise ValueError("FA_VAPID_SUBJECT must start with mailto: or https://")
+        return self
+
+    @model_validator(mode="after")
+    def _check_worker_ping_url(self) -> Self:
+        if self.worker_ping_url and not self.worker_ping_url.startswith(("https://", "http://")):
+            raise ValueError("FA_WORKER_PING_URL must start with https:// or http://")
         return self
 
     @model_validator(mode="after")

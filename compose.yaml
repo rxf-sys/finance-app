@@ -66,7 +66,9 @@ services:
     restart: unless-stopped
     logging: *logging
     command: ["procrastinate", "--app=app.worker.app", "worker"]
-    environment: *app-env
+    environment:
+      <<: *app-env
+      FA_WORKER_PING_URL: ${FA_WORKER_PING_URL:-}
     secrets: *app-secrets
     depends_on:
       api: { condition: service_healthy } # api runs the migrations
@@ -109,6 +111,10 @@ services:
       RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-/backups/restic}
       RESTIC_PASSWORD_FILE: /run/secrets/restic_password
       BACKUP_SCHEDULE: ${BACKUP_SCHEDULE:-30 2 * * *}
+      RESTORE_CHECK_SCHEDULE: ${RESTORE_CHECK_SCHEDULE:-0 4 * * 0}
+      # Called after each success; the monitoring service raises the alarm when the calls stop.
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+      RESTORE_CHECK_PING_URL: ${RESTORE_CHECK_PING_URL:-}
     secrets: [fa_db_password, restic_password]
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups

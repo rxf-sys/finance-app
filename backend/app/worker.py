@@ -7,6 +7,7 @@ import logging
 import uuid
 from datetime import timedelta
 
+import httpx
 import procrastinate
 from sqlalchemy import delete, or_, select
 
@@ -17,7 +18,9 @@ from app.finance.contracts import detect_contracts, today_berlin
 from app.finance.notifications import generate_notifications
 from app.models import AuthChallenge, BankConnection, Household, Invite, UserSession
 from app.models.base import utcnow
-from app.push import dispatch_pending
+from app.push import build_client, dispatch_pending
+
+log = logging.getLogger(__name__)
 
 app = procrastinate.App(connector=procrastinate.PsycopgConnector(conninfo=get_settings().psycopg_conninfo))
 
@@ -56,6 +59,24 @@ async def remove_old_jobs(context: procrastinate.JobContext, timestamp: int) -> 
     )
 
 
+@app.periodic(cron="*/5 * * * *")
+@app.task(queueing_lock="ping_monitor")
+def ping_monitor(timestamp: int) -> None:
+    """Every 5 minutes: show the monitoring service that jobs are being processed.
+
+    The alarm has to come from outside, because a dead worker cannot report itself.
+    """
+    url = get_settings().worker_ping_url
+    if not url:
+        return
+    try:
+        with build_client() as client:
+            client.get(url).raise_for_status()
+    except (httpx.HTTPError, httpx.InvalidURL) as exc:
+        # The URL contains a token and is part of the exception text, so only log its type.
+        log.warning("monitoring ping failed: %s", type(exc).__name__)
+
+
 @app.periodic(cron="30 3 * * *", tzinfo="Europe/Berlin")
 @app.task(queueing_lock="detect_contracts_nightly")
 def detect_contracts_nightly(timestamp: int) -> None:
@@ -80,9 +101,6 @@ def generate_notifications_daily(timestamp: int) -> None:
 def dispatch_push(timestamp: int) -> None:
     """Every 2 minutes: push notifications created since the last run (also by bank syncs)."""
     dispatch_pending()
-
-
-log = logging.getLogger(__name__)
 
 
 @app.periodic(cron="23 * * * *")
